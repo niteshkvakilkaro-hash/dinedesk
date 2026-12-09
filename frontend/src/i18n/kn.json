@@ -2797,7 +2797,22 @@
     "minutes_other": "{{count}} ನಿಮಿಷಗಳು",
     "station": "ಸ್ಟೇಷನ್",
     "allStations": "ಎಲ್ಲಾ ಸ್ಟೇಷನ್‌ಗಳು",
-    "mainKitchen": "ಮುಖ್ಯ ಕಿಚನ್"
+    "mainKitchen": "ಮುಖ್ಯ ಕಿಚನ್",
+    "new": "ಹೊಸದು",
+    "itemsDone": "{{done}}/{{total}} ಆಗಿದೆ",
+    "allDay": "ಒಟ್ಟು ಬಾಕಿ",
+    "allDayHint": "ಎಲ್ಲಾ ಟಿಕೆಟ್‌ಗಳಲ್ಲಿ ಇನ್ನೂ ಅಡುಗೆ ಬಾಕಿ",
+    "textSize": "ಅಕ್ಷರ ಗಾತ್ರ",
+    "smaller": "ಚಿಕ್ಕ ಅಕ್ಷರ",
+    "bigger": "ದೊಡ್ಡ ಅಕ್ಷರ",
+    "stat": {
+      "active": "ಅಡುಗೆ ಆಗುತ್ತಿದೆ",
+      "late": "ತಡ",
+      "avgPrep": "ಸರಾಸರಿ ಸಮಯ",
+      "oldest": "ಹಳೆಯದು",
+      "min_one": "{{count}} ನಿಮಿಷ",
+      "min_other": "{{count}} ನಿಮಿಷ"
+    }
   },
   "pos": {
     "title": "POS",
@@ -2989,14 +3004,35 @@
     "noPlan": "ವೇಟರ್ ಆ್ಯಪ್ Growth ಪ್ಲಾನ್‌ನಲ್ಲಿದೆ.",
     "tab": {
       "tables": "ಟೇಬಲ್‌ಗಳು",
-      "calls": "ಕರೆಗಳು"
+      "calls": "ಕರೆಗಳು",
+      "ready": "ಸಿದ್ಧ"
     },
     "noCalls": "ಈಗ ಯಾವುದೇ ಕರೆಗಳಿಲ್ಲ.",
     "freeTable": "ಖಾಲಿ ಟೇಬಲ್. ಆರ್ಡರ್ ಆರಂಭಿಸಲು ಐಟಂಗಳನ್ನು ಸೇರಿಸಿ.",
     "addItems": "ಐಟಂ ಸೇರಿಸಿ",
     "send_one": "{{count}} ಐಟಂ ಕಿಚನ್‌ಗೆ ಕಳುಹಿಸಿ",
     "send_other": "{{count}} ಐಟಂಗಳನ್ನು ಕಿಚನ್‌ಗೆ ಕಳುಹಿಸಿ",
-    "sent": "{{table}} ಗಾಗಿ #{{number}} ಕಿಚನ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ."
+    "sent": "{{table}} ಗಾಗಿ #{{number}} ಕಿಚನ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ.",
+    "seatedFor_one": "{{count}} ನಿಮಿಷ",
+    "seatedFor_other": "{{count}} ನಿಮಿಷ",
+    "running": "ಚಾಲ್ತಿ ಬಿಲ್",
+    "greet": {
+      "morning": "ಶುಭೋದಯ, {{name}}",
+      "afternoon": "ನಮಸ್ಕಾರ, {{name}}",
+      "evening": "ಶುಭ ಸಂಜೆ, {{name}}"
+    },
+    "filter": {
+      "label": "ಟೇಬಲ್ ತೋರಿಸಿ",
+      "all": "ಎಲ್ಲಾ"
+    },
+    "noArea": "ಇತರ ಟೇಬಲ್‌ಗಳು",
+    "ready": {
+      "empty": "ಪಾಸ್‌ನಲ್ಲಿ ಏನೂ ಕಾಯುತ್ತಿಲ್ಲ.",
+      "serve": "ಬಡಿಸಲಾಗಿದೆ",
+      "servedTo": "{{what}} ಗೆ ಬಡಿಸಲಾಗಿದೆ",
+      "waiting_one": "{{count}} ನಿಮಿಷದಿಂದ ಕಾಯುತ್ತಿದೆ",
+      "waiting_other": "{{count}} ನಿಮಿಷದಿಂದ ಕಾಯುತ್ತಿದೆ"
+    }
   },
   "customers": {
     "title": "ಗ್ರಾಹಕರು",

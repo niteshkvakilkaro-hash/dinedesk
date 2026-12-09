@@ -2797,7 +2797,22 @@
     "minutes_other": "{{count}} મિનિટ",
     "station": "સ્ટેશન",
     "allStations": "બધા સ્ટેશન",
-    "mainKitchen": "મુખ્ય કિચન"
+    "mainKitchen": "મુખ્ય કિચન",
+    "new": "નવું",
+    "itemsDone": "{{done}}/{{total}} થયા",
+    "allDay": "કુલ બાકી",
+    "allDayHint": "બધી ટિકિટમાં હજી રાંધવાનું બાકી",
+    "textSize": "અક્ષરનું કદ",
+    "smaller": "નાના અક્ષર",
+    "bigger": "મોટા અક્ષર",
+    "stat": {
+      "active": "બની રહ્યું",
+      "late": "મોડું",
+      "avgPrep": "સરેરાશ સમય",
+      "oldest": "સૌથી જૂનું",
+      "min_one": "{{count}} મિનિટ",
+      "min_other": "{{count}} મિનિટ"
+    }
   },
   "pos": {
     "title": "POS",
@@ -2989,14 +3004,35 @@
     "noPlan": "વેઇટર એપ Growth પ્લાનમાં છે.",
     "tab": {
       "tables": "ટેબલ",
-      "calls": "કૉલ"
+      "calls": "કૉલ",
+      "ready": "તૈયાર"
     },
     "noCalls": "હાલ કોઈ કૉલ નથી.",
     "freeTable": "ટેબલ ખાલી છે. ઓર્ડર શરૂ કરવા આઇટમ ઉમેરો.",
     "addItems": "આઇટમ ઉમેરો",
     "send_one": "{{count}} આઇટમ કિચનમાં મોકલો",
     "send_other": "{{count}} આઇટમ કિચનમાં મોકલો",
-    "sent": "{{table}} નો #{{number}} કિચનમાં મોકલ્યો."
+    "sent": "{{table}} નો #{{number}} કિચનમાં મોકલ્યો.",
+    "seatedFor_one": "{{count}} મિનિટ",
+    "seatedFor_other": "{{count}} મિનિટ",
+    "running": "ચાલુ બિલ",
+    "greet": {
+      "morning": "સુપ્રભાત, {{name}}",
+      "afternoon": "નમસ્તે, {{name}}",
+      "evening": "શુભ સાંજ, {{name}}"
+    },
+    "filter": {
+      "label": "ટેબલ બતાવો",
+      "all": "બધા"
+    },
+    "noArea": "બીજા ટેબલ",
+    "ready": {
+      "empty": "પાસ પર કંઈ રાહ જોતું નથી.",
+      "serve": "પીરસી દીધું",
+      "servedTo": "{{what}} ને પીરસી દીધું",
+      "waiting_one": "{{count}} મિનિટથી રાહ",
+      "waiting_other": "{{count}} મિનિટથી રાહ"
+    }
   },
   "customers": {
     "title": "ગ્રાહકો",

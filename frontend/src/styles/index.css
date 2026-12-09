@@ -723,3 +723,17 @@ html:not([lang^='en']) [class*='tracking-'] {
 @keyframes dd-bell-ring { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(14deg); } 20%, 40% { transform: rotate(-12deg); } }
 .dd-bell-ring { transform-origin: 50% 10%; animation: dd-bell-ring 2.4s ease-in-out 3; }
 @media (prefers-reduced-motion: reduce) { .dd-bell-ring { animation: none; } }
+
+/* Kitchen display: tickets slide in, a late ticket's border breathes, a new one's badge pulses. */
+@keyframes kds-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes kds-late { 0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, .55); } 50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); } }
+@keyframes kds-blink { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.kds-in { animation: kds-in .35s ease-out both; }
+.kds-late { animation: kds-late 1.6s ease-in-out infinite; }
+.kds-new, .kds-live { animation: kds-blink 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .kds-in, .kds-late, .kds-new, .kds-live { animation: none; } }
+
+/* Waiter app: a guest call's badge sends out a ring. */
+@keyframes waiter-ping { 75%, 100% { transform: scale(1.9); opacity: 0; } }
+.waiter-ping { animation: waiter-ping 1.4s cubic-bezier(0, 0, .2, 1) infinite; opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .waiter-ping { animation: none; display: none; } }

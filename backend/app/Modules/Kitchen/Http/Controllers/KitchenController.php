@@ -27,6 +27,20 @@ class KitchenController extends Controller
         return $this->ok($this->kitchen->present($this->kitchen->move(Kot::with('order')->findOrFail($id), $data['status'], $request->user())));
     }
 
+    /** Food waiting at the pass, oldest first. */
+    public function pass(): JsonResponse
+    {
+        return $this->ok($this->kitchen->pass());
+    }
+
+    /** A waiter took it to the guest. Only a ready ticket can be marked served here. */
+    public function served(Request $request, int $id): JsonResponse
+    {
+        $kot = Kot::with('order')->where('status', 'ready')->findOrFail($id);
+
+        return $this->ok($this->kitchen->present($this->kitchen->move($kot, 'served', $request->user())));
+    }
+
     public function toggleItem(int $id): JsonResponse
     {
         $item = $this->kitchen->toggleItem(KotItem::findOrFail($id));

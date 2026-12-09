@@ -2797,7 +2797,22 @@
     "minutes_other": "{{count}} मिनिटे",
     "station": "स्टेशन",
     "allStations": "सर्व स्टेशन",
-    "mainKitchen": "मुख्य किचन"
+    "mainKitchen": "मुख्य किचन",
+    "new": "नवीन",
+    "itemsDone": "{{done}}/{{total}} झाले",
+    "allDay": "एकूण बाकी",
+    "allDayHint": "सर्व तिकिटांमध्ये अजून बनवायचे बाकी",
+    "textSize": "अक्षरांचा आकार",
+    "smaller": "लहान अक्षरे",
+    "bigger": "मोठी अक्षरे",
+    "stat": {
+      "active": "बनत आहे",
+      "late": "उशीर",
+      "avgPrep": "सरासरी वेळ",
+      "oldest": "सर्वात जुने",
+      "min_one": "{{count}} मिनिटे",
+      "min_other": "{{count}} मिनिटे"
+    }
   },
   "pos": {
     "title": "POS",
@@ -2989,14 +3004,35 @@
     "noPlan": "वेटर ॲप Growth प्लॅनमध्ये आहे.",
     "tab": {
       "tables": "टेबल्स",
-      "calls": "कॉल्स"
+      "calls": "कॉल्स",
+      "ready": "तयार"
     },
     "noCalls": "सध्या कोणताही कॉल नाही.",
     "freeTable": "टेबल रिकामे आहे. ऑर्डर सुरू करण्यासाठी आयटम जोडा.",
     "addItems": "आयटम जोडा",
     "send_one": "{{count}} आयटम किचनला पाठवा",
     "send_other": "{{count}} आयटम किचनला पाठवा",
-    "sent": "{{table}} साठी #{{number}} किचनला पाठवले."
+    "sent": "{{table}} साठी #{{number}} किचनला पाठवले.",
+    "seatedFor_one": "{{count}} मिनिटे",
+    "seatedFor_other": "{{count}} मिनिटे",
+    "running": "चालू बिल",
+    "greet": {
+      "morning": "सुप्रभात, {{name}}",
+      "afternoon": "नमस्कार, {{name}}",
+      "evening": "शुभ संध्या, {{name}}"
+    },
+    "filter": {
+      "label": "टेबल दाखवा",
+      "all": "सर्व"
+    },
+    "noArea": "इतर टेबल",
+    "ready": {
+      "empty": "पासवर काहीही वाट पाहत नाही.",
+      "serve": "वाढले",
+      "servedTo": "{{what}} ला वाढले",
+      "waiting_one": "{{count}} मिनिटांपासून वाट",
+      "waiting_other": "{{count}} मिनिटांपासून वाट"
+    }
   },
   "customers": {
     "title": "ग्राहक",

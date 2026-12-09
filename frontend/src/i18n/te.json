@@ -2797,7 +2797,22 @@
     "minutes_other": "{{count}} నిమిషాలు",
     "station": "స్టేషన్",
     "allStations": "అన్ని స్టేషన్లు",
-    "mainKitchen": "ప్రధాన కిచెన్"
+    "mainKitchen": "ప్రధాన కిచెన్",
+    "new": "కొత్తది",
+    "itemsDone": "{{done}}/{{total}} అయ్యాయి",
+    "allDay": "మొత్తం మిగిలింది",
+    "allDayHint": "అన్ని టికెట్లలో ఇంకా వండాల్సినవి",
+    "textSize": "అక్షర పరిమాణం",
+    "smaller": "చిన్న అక్షరాలు",
+    "bigger": "పెద్ద అక్షరాలు",
+    "stat": {
+      "active": "వండుతున్నాం",
+      "late": "ఆలస్యం",
+      "avgPrep": "సగటు సమయం",
+      "oldest": "పాతది",
+      "min_one": "{{count}} నిమి",
+      "min_other": "{{count}} నిమి"
+    }
   },
   "pos": {
     "title": "POS",
@@ -2989,14 +3004,35 @@
     "noPlan": "వెయిటర్ యాప్ Growth ప్లాన్‌లో భాగం.",
     "tab": {
       "tables": "టేబుల్స్",
-      "calls": "కాల్స్"
+      "calls": "కాల్స్",
+      "ready": "సిద్ధం"
     },
     "noCalls": "ప్రస్తుతం కాల్స్ ఏవీ లేవు.",
     "freeTable": "ఖాళీ టేబుల్. ఆర్డర్ మొదలుపెట్టడానికి ఐటమ్‌లు జోడించండి.",
     "addItems": "ఐటమ్‌లు జోడించండి",
     "send_one": "{{count}} ఐటమ్ కిచెన్‌కు పంపండి",
     "send_other": "{{count}} ఐటమ్‌లు కిచెన్‌కు పంపండి",
-    "sent": "{{table}} కోసం #{{number}} కిచెన్‌కు పంపబడింది."
+    "sent": "{{table}} కోసం #{{number}} కిచెన్‌కు పంపబడింది.",
+    "seatedFor_one": "{{count}} నిమి",
+    "seatedFor_other": "{{count}} నిమి",
+    "running": "ప్రస్తుత బిల్",
+    "greet": {
+      "morning": "శుభోదయం, {{name}}",
+      "afternoon": "నమస్కారం, {{name}}",
+      "evening": "శుభ సాయంత్రం, {{name}}"
+    },
+    "filter": {
+      "label": "టేబుళ్లు చూపించు",
+      "all": "అన్నీ"
+    },
+    "noArea": "ఇతర టేబుళ్లు",
+    "ready": {
+      "empty": "పాస్ వద్ద ఏదీ వేచి లేదు.",
+      "serve": "వడ్డించారు",
+      "servedTo": "{{what}}కి వడ్డించారు",
+      "waiting_one": "{{count}} నిమి నుంచి వేచి ఉంది",
+      "waiting_other": "{{count}} నిమి నుంచి వేచి ఉంది"
+    }
   },
   "customers": {
     "title": "కస్టమర్లు",
