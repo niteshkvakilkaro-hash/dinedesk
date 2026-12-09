@@ -8,6 +8,9 @@ import type { CustomerOrder, OrderStatus, PaymentMethod, SiteData } from './type
  * this browser tab session, so the cart orders "to Table 4". It is forgotten when the
  * tab closes, after a few hours, or when the guest leaves the table.
  */
+/** What guests can ask for from the table (same list as the backend's TableRequest::TYPES). */
+export type TableRequestType = 'waiter' | 'bill' | 'paid' | 'water' | 'cutlery';
+
 export interface TableContext {
   token: string;
   label: string;
@@ -76,7 +79,7 @@ export interface TableView {
     orders: TableOrder[];
     totals: { subtotal: string; tax_total: string; packaging_fee: string; total: string; paid: string; due: string; prices_include_tax: boolean };
   } | null;
-  open_requests: ('waiter' | 'bill')[];
+  open_requests: TableRequestType[];
 }
 
 /** The table's running order, refreshed every 10 s while open. */
@@ -88,4 +91,17 @@ export function useTableView(token: string | null | undefined) {
     refetchInterval: 10_000,
     retry: false,
   });
+}
+
+/** The table's bill as a plain WhatsApp message (one line per dish, then the total and what is still due). */
+export function billText(
+  view: TableView,
+  o: { name: string; heading: string; total: string; due: string; money: (v: number | string) => string; dish: (i: TableOrder['items'][number]) => string },
+): string {
+  const s = view.session;
+  if (!s) return '';
+  const lines = s.orders.flatMap((ord) => ord.items.map((i) => `${i.quantity} × ${o.dish(i)} · ${o.money(Number(i.unit_price) * i.quantity)}`));
+  const out = [`${o.name} · ${o.heading}`, '', ...lines, '', `${o.total}: ${o.money(s.totals.total)}`];
+  if (Number(s.totals.due) > 0 && Number(s.totals.due) !== Number(s.totals.total)) out.push(`${o.due}: ${o.money(s.totals.due)}`);
+  return out.join('\n');
 }

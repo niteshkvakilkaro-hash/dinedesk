@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowRightLeft, BellRing, Combine, ReceiptText, Sparkles, X } from 'lucide-react';
+import { ArrowRightLeft, Combine, ReceiptText, Sparkles, X } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import { formatMoney as formatINR } from '@/lib/format';
 import { useCan, useFeature } from '@/hooks/useSession';
 import { Badge, Spinner, toast } from '@/components/ui';
 import { BillDialog, type BillTarget } from '@/features/pos/BillDialog';
 import type { LiveTable } from './api';
+import { RequestIcon } from './RequestIcon';
 
 /** Floor canvas in fixed units; it scales to the screen width. */
 export const FLOOR_W = 1000;
@@ -92,7 +93,7 @@ function TablePanel({ table, tables, onClose, onBill }: { table: LiveTable; tabl
       <Badge tone={table.state === 'free' ? 'live' : table.state === 'bill_requested' ? 'pending' : table.state === 'occupied' ? 'confirmed' : 'unpaid'}>{t(`tablesAdmin.state.${table.state}`)}</Badge>
       {table.requests.map((r) => (
         <div key={r.id} className="flex items-center gap-2 rounded-lg bg-warn-soft px-3 py-2 text-sm font-semibold text-warn">
-          {r.type === 'bill' ? <ReceiptText className="h-4 w-4" aria-hidden="true" /> : <BellRing className="h-4 w-4" aria-hidden="true" />}
+          <RequestIcon type={r.type} />
           <span className="flex-1">{t(`tablesAdmin.request.${r.type}`)}</span>
           <button type="button" className="rounded-md bg-surface px-2 py-1 text-xs font-bold text-ink" onClick={() => act.mutate({ path: `/tenant/tables/requests/${r.id}/done`, ok: t('tablesAdmin.doneToast') })}>
             {t('tablesAdmin.done')}

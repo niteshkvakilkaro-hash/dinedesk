@@ -52,6 +52,7 @@ class PublicReservationController extends Controller
             'phone' => ['required', Phone::RULE],
             'email' => ['nullable', 'email:rfc', 'max:160'],
             'notes' => ['nullable', 'string', 'max:500'],
+            'occasion' => ['nullable', 'in:birthday,anniversary,date,family,business,other'],
         ], ['phone.regex' => Phone::MESSAGE]);
 
         $r = $bookings->create($this->context->require(), $data, 'website', null, false, (string) $request->header('X-Locale', 'en'));

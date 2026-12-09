@@ -3,11 +3,13 @@
 namespace App\Modules\Crm\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Marketing\Models\Banner;
 use App\Modules\Crm\Models\Feedback;
 use App\Modules\Crm\Services\FeedbackService;
 use App\Modules\Loyalty\Services\Loyalty;
 use App\Modules\Marketing\Services\Campaigns;
 use App\Modules\Marketing\Services\Coupons;
+use App\Modules\Ordering\Models\Customer;
 use App\Modules\Ordering\Models\Order;
 use App\Modules\Plans\Services\FeatureService;
 use App\Modules\Tenancy\Support\TenantContext;
@@ -71,6 +73,29 @@ class PublicGrowthController extends Controller
         return $this->ok($features->enabled($this->context->require(), 'coupons') ? $coupons->publicList() : []);
     }
 
+    /**
+     * "Get offers on WhatsApp" from the website popup: the guest joins the business's customer
+     * list with marketing consent (tagged "website"), so campaigns can reach them.
+     */
+    public function subscribe(Request $request): JsonResponse
+    {
+        if ($request->filled('phone')) {
+            $request->merge(['phone' => Phone::normalize((string) $request->input('phone'))]);
+        }
+        $data = $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:80'],
+            'phone' => ['required', Phone::RULE],
+        ]);
+        $customer = Customer::firstOrNew(['phone' => $data['phone']]);
+        if (! $customer->exists) {
+            $customer->name = strip_tags($data['name']);
+        }
+        $tags = array_values(array_unique([...((array) $customer->tags), 'website']));
+        $customer->fill(['marketing_opt_in' => true, 'marketing_opt_in_at' => $customer->marketing_opt_in ? $customer->marketing_opt_in_at : now(), 'tags' => $tags])->save();
+
+        return $this->ok(null, 'You are on the list. Offers will come to your WhatsApp.');
+    }
+
     public function unsubscribe(Request $request, Campaigns $campaigns): JsonResponse
     {
         $token = (string) $request->validate(['t' => ['required', 'string', 'max:60']])['t'];
@@ -89,5 +114,15 @@ class PublicGrowthController extends Controller
         }
 
         return $order;
+    }
+
+    /** A visitor saw a pop-up or tapped its button: counted for the owner's conversion report. */
+    public function bannerEvent(Request $request, int $id): JsonResponse
+    {
+        $data = $request->validate(['event' => ['required', 'in:view,click']]);
+        $banner = Banner::where('is_active', true)->findOrFail($id);
+        $banner->increment($data['event'] === 'view' ? 'views' : 'clicks');
+
+        return $this->ok(null);
     }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { RequestIcon } from '@/features/tables/RequestIcon';
 import { ArrowLeft, BellRing, Download, LayoutGrid, Minus, Plus, ReceiptText, Send, Trash2, Wifi, WifiOff } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import { formatMoney as formatINR } from '@/lib/format';
@@ -103,7 +104,7 @@ function TableScreen({ table, onBack }: { table: LiveTable; onBack: () => void }
       <div className="space-y-4 p-4">
         {table.requests.map((r) => (
           <div key={r.id} className="flex items-center gap-3 rounded-2xl bg-warn-soft p-3 font-semibold text-warn">
-            {r.type === 'bill' ? <ReceiptText className="h-5 w-5" aria-hidden="true" /> : <BellRing className="h-5 w-5" aria-hidden="true" />}
+            <RequestIcon type={r.type} className="h-5 w-5" />
             <span className="flex-1">{t(`tablesAdmin.request.${r.type}`)}</span>
             <button type="button" className="rounded-xl bg-surface px-4 py-2 text-sm font-bold text-ink" onClick={() => done.mutate(r.id)}>
               {t('tablesAdmin.done')}

@@ -15,6 +15,14 @@ return [
     'reservation' => [
         'title' => 'টেবিল বুকিং · :name',
         'body' => ':count জন অতিথি · :date, :time · #:code',
+        'occasion' => [
+            'birthday' => 'জন্মদিন',
+            'anniversary' => 'বিবাহবার্ষিকী',
+            'date' => 'ডেট',
+            'family' => 'পরিবার',
+            'business' => 'ব্যবসা',
+            'other' => 'বিশেষ উপলক্ষ',
+        ],
     ],
     // Hotels: a room booking or an event (banquet) enquiry from the website.
     'hotel' => [
@@ -22,6 +30,20 @@ return [
         'room_body' => ':check_in → :check_out · #:code',
         'event_title' => 'অনুষ্ঠানের জিজ্ঞাসা · :name',
         'event_body' => ':type · :date',
+        'request_title' => 'রুম :room · :what',
+        'requests' => [
+            'housekeeping' => 'রুম পরিষ্কার',
+            'towels' => 'নতুন তোয়ালে',
+            'water' => 'পানীয় জল',
+            'toiletries' => 'টয়লেট্রিজ',
+            'laundry' => 'লন্ড্রি পিকআপ',
+            'maintenance' => 'কিছু সারাতে হবে',
+            'pillow' => 'অতিরিক্ত বালিশ',
+            'blanket' => 'অতিরিক্ত কম্বল',
+            'wakeup' => 'ওয়েক-আপ কল',
+            'checkout' => 'চেক-আউটের জন্য প্রস্তুত',
+            'other' => 'অন্য অনুরোধ',
+        ],
         'event_types' => [
             'wedding' => 'বিয়ে',
             'birthday' => 'জন্মদিন',

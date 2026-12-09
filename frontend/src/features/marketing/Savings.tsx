@@ -82,7 +82,7 @@ export function SavingsCalculator() {
         <p className="text-sm text-muted">{t('mk.savings.note')}</p>
       </div>
 
-      <div className="mk-stage relative overflow-hidden rounded-3xl p-6 text-white sm:p-8" aria-live="polite">
+      <div className="mk-stage mk-dark relative overflow-hidden rounded-3xl p-6 text-white sm:p-8" aria-live="polite">
         <div className="mk-aurora -right-24 -top-24 h-72 w-72 bg-[#c2410c]" aria-hidden="true" />
         <div className="mk-grain" aria-hidden="true" />
         <div className="relative">

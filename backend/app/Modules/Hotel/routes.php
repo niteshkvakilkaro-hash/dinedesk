@@ -5,6 +5,7 @@ use App\Modules\Hotel\Http\Controllers\FrontDeskController;
 use App\Modules\Hotel\Http\Controllers\HotelSetupController;
 use App\Modules\Hotel\Http\Controllers\HousekeepingController;
 use App\Modules\Hotel\Http\Controllers\PublicHotelController;
+use App\Modules\Hotel\Http\Controllers\RoomRequestsController;
 use Illuminate\Support\Facades\Route;
 
 // Booking sites read a room type's private calendar (.ics) by its token.
@@ -30,12 +31,16 @@ Route::middleware(['tenant.host', 'feature:hotel'])->prefix('site/hotel')->group
     Route::post('bookings/{publicId}/verify-payment', [PublicHotelController::class, 'verifyPayment'])->middleware('throttle:api');
     Route::post('bookings/{publicId}/cancel', [PublicHotelController::class, 'cancel'])->middleware('throttle:booking-lookup');
     Route::get('rooms/{token}', [PublicHotelController::class, 'room'])->middleware('throttle:api');
+    Route::get('rooms/{token}/requests', [RoomRequestsController::class, 'status'])->middleware('throttle:api');
+    Route::post('rooms/{token}/requests', [RoomRequestsController::class, 'store'])->middleware('throttle:table-requests');
     Route::post('banquets', [PublicHotelController::class, 'enquire'])->middleware('throttle:reservations');
 });
 
 // Dashboard → Hotel
 Route::middleware(['auth:sanctum', 'tenant.user', 'throttle:api', 'feature:hotel'])->prefix('tenant/hotel')->group(function () {
     Route::middleware('tenant.can:rooms.manage')->group(function () {
+        Route::get('requests', [RoomRequestsController::class, 'index']);
+        Route::post('requests/{id}/done', [RoomRequestsController::class, 'done'])->whereNumber('id');
         Route::get('today', [FrontDeskController::class, 'today']);
         Route::get('calendar', [FrontDeskController::class, 'calendar']);
         Route::get('availability', [FrontDeskController::class, 'availability']);

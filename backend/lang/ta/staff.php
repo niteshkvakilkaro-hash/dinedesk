@@ -15,6 +15,14 @@ return [
     'reservation' => [
         'title' => 'டேபிள் புக்கிங் · :name',
         'body' => ':count விருந்தினர்கள் · :date, :time · #:code',
+        'occasion' => [
+            'birthday' => 'பிறந்தநாள்',
+            'anniversary' => 'திருமண நாள்',
+            'date' => 'டேட்',
+            'family' => 'குடும்பம்',
+            'business' => 'வணிகம்',
+            'other' => 'சிறப்பு நிகழ்வு',
+        ],
     ],
     // Hotels: a room booking or an event (banquet) enquiry from the website.
     'hotel' => [
@@ -22,6 +30,20 @@ return [
         'room_body' => ':check_in → :check_out · #:code',
         'event_title' => 'நிகழ்ச்சி விசாரணை · :name',
         'event_body' => ':type · :date',
+        'request_title' => 'அறை :room · :what',
+        'requests' => [
+            'housekeeping' => 'அறை சுத்தம்',
+            'towels' => 'புதிய துண்டுகள்',
+            'water' => 'குடிநீர்',
+            'toiletries' => 'டாய்லெட்ரீஸ்',
+            'laundry' => 'லாண்டரி பிக்கப்',
+            'maintenance' => 'ஏதோ சரிசெய்ய வேண்டும்',
+            'pillow' => 'கூடுதல் தலையணை',
+            'blanket' => 'கூடுதல் போர்வை',
+            'wakeup' => 'எழுப்பும் அழைப்பு',
+            'checkout' => 'செக்-அவுட்டுக்கு தயார்',
+            'other' => 'பிற கோரிக்கை',
+        ],
         'event_types' => [
             'wedding' => 'திருமணம்',
             'birthday' => 'பிறந்தநாள்',

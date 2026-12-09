@@ -25,6 +25,14 @@ class PublicTableController extends Controller
         $table = $this->dineIn->resolve($token);
         $this->dineIn->request($table, $data['type']);
 
-        return $this->ok($this->dineIn->publicView($table), $data['type'] === 'bill' ? 'The staff will bring your bill.' : 'A waiter is on the way.');
+        $message = match ($data['type']) {
+            'bill' => 'The staff will bring your bill.',
+            'paid' => 'Thank you! The staff will check your payment.',
+            'water' => 'Water is on the way.',
+            'cutlery' => 'Cutlery is on the way.',
+            default => 'A waiter is on the way.',
+        };
+
+        return $this->ok($this->dineIn->publicView($table), $message);
     }
 }

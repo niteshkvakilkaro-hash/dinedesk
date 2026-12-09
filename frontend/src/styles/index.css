@@ -612,3 +612,114 @@ html:not([lang^='en']) [class*='tracking-'] {
   border: 3px solid #c2410c;
   box-shadow: 0 4px 12px rgb(194 65 12 / 0.35);
 }
+
+/* Exit-intent popup on the NikoBite site: rises in with a slight 3D tip. */
+.mk-exit {
+  animation: mk-exit-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes mk-exit-in {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translateY(40px) rotateX(12deg) scale(0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-exit {
+    animation: none;
+  }
+}
+
+/* 3D tilt on spotlight cards (computers only). Tailwind's hover lift uses `translate`, so `transform` is free. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .mk-spot {
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), translate 0.3s, box-shadow 0.3s;
+  }
+  .mk-spot:hover {
+    transform: perspective(900px) rotateX(calc(var(--ty, 0) * -7deg)) rotateY(calc(var(--tx, 0) * 7deg));
+  }
+}
+
+/*
+ * Light, international look for the marketing pages: the stage is warm white with soft orange
+ * light (was a dark stage). `.mk-dark` keeps the dark stage for small accent blocks (savings
+ * result, exit popup), and its glass stays dark too.
+ */
+.mk-stage {
+  background:
+    radial-gradient(60% 70% at 85% 10%, #ffedd5 0%, transparent 60%),
+    radial-gradient(50% 60% at 0% 100%, #fff1e6 0%, transparent 60%),
+    linear-gradient(180deg, #fffaf5, #fff5ec);
+  border: 1px solid rgb(234 88 12 / 0.1);
+  color: var(--dd-ink);
+}
+.mk-stage .mk-aurora {
+  opacity: 0.22;
+  filter: blur(80px);
+}
+.mk-stage .mk-grid {
+  background-image:
+    linear-gradient(to right, rgb(20 17 15 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(20 17 15 / 0.045) 1px, transparent 1px);
+}
+.mk-stage .mk-grain {
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+}
+.mk-stage .mk-gradient-text {
+  background-image: linear-gradient(100deg, #ea580c 0%, #c2410c 35%, #e11d48 65%, #ea580c 100%);
+}
+.mk-glass {
+  background: rgb(255 255 255 / 0.72);
+  border: 1px solid rgb(20 17 15 / 0.08);
+  box-shadow: 0 6px 20px -10px rgb(194 65 12 / 0.25);
+}
+.mk-card {
+  box-shadow: 0 22px 50px -20px rgb(124 45 18 / 0.35), 0 2px 6px rgb(20 17 15 / 0.06);
+  border-color: rgb(20 17 15 / 0.06);
+}
+.mk-glow {
+  box-shadow: 0 16px 36px -12px rgb(234 88 12 / 0.6);
+}
+.mk-stage.mk-dark,
+.mk-dark .mk-stage {
+  background: #0f0c0a;
+  border: 0;
+  color: #fff;
+}
+.mk-dark .mk-aurora {
+  opacity: 0.55;
+  filter: blur(70px);
+}
+.mk-dark .mk-glass {
+  background: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow: none;
+}
+.mk-dark .mk-gradient-text {
+  background-image: linear-gradient(100deg, #ffb36b 0%, #f2b544 35%, #ff7a45 65%, #ffb36b 100%);
+}
+
+/* Phone frame for the hero screens. */
+.mk-phone {
+  padding: 5px;
+  border-radius: 2rem;
+  background: linear-gradient(145deg, #2a2522, #0c0a09);
+  box-shadow:
+    0 40px 70px -28px rgb(124 45 18 / 0.55),
+    0 12px 24px -12px rgb(20 17 15 / 0.35),
+    inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  backface-visibility: hidden;
+}
+
+/* Closing call to action: a warm orange band. */
+.mk-cta {
+  background:
+    radial-gradient(60% 80% at 100% 0%, rgb(255 255 255 / 0.18), transparent 60%),
+    radial-gradient(50% 70% at 0% 100%, rgb(225 29 72 / 0.35), transparent 60%),
+    linear-gradient(120deg, #f97316, #ea580c 45%, #c2410c);
+}
+
+/* Header bell: a short swing when there is something new. */
+@keyframes dd-bell-ring { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(14deg); } 20%, 40% { transform: rotate(-12deg); } }
+.dd-bell-ring { transform-origin: 50% 10%; animation: dd-bell-ring 2.4s ease-in-out 3; }
+@media (prefers-reduced-motion: reduce) { .dd-bell-ring { animation: none; } }

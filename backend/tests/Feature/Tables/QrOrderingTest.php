@@ -5,8 +5,11 @@ namespace Tests\Feature\Tables;
 use App\Modules\Ordering\Models\Order;
 use App\Modules\Ordering\Services\OrderingSettings;
 use App\Modules\Plans\Models\Plan;
+use App\Modules\Reports\Notifications\DailySummaryMessage;
+use App\Modules\Reports\Services\DailySummary;
 use App\Modules\Tables\Models\DiningTable;
 use App\Modules\Tables\Models\TableRequest;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use Tests\Feature\Ordering\OrderingTestCase;
@@ -65,6 +68,8 @@ class QrOrderingTest extends OrderingTestCase
 
         // Waiter twice in a row = one request; then the bill.
         $this->postJson("/api/v1/site/tables/{$token}/requests", ['type' => 'waiter'], $this->site())->assertOk()->assertJsonPath('data.open_requests', ['waiter']);
+        $this->postJson("/api/v1/site/tables/{$token}/requests", ['type' => 'water'], $this->site())->assertOk()->assertJsonPath('message', 'Water is on the way.')->assertJsonPath('data.open_requests', ['waiter', 'water']);
+        $this->postJson("/api/v1/site/tables/{$token}/requests", ['type' => 'napkin'], $this->site())->assertStatus(422);
         $this->postJson("/api/v1/site/tables/{$token}/requests", ['type' => 'waiter'], $this->site())->assertOk();
         $this->assertSame(1, $this->asTenant(fn () => TableRequest::where('type', 'waiter')->count()));
         $this->postJson("/api/v1/site/tables/{$token}/requests", ['type' => 'bill'], $this->site())->assertOk()->assertJsonPath('data.session.bill_requested', true);
@@ -72,8 +77,8 @@ class QrOrderingTest extends OrderingTestCase
         // Staff: live board, alerts feed, the bill, then settle.
         $waiter = $this->staff($this->tenant, 'waiter');
         $live = $this->actingAsUser($waiter)->getJson('/api/v1/tenant/tables/live')->assertOk();
-        $live->assertJsonPath('data.tables.0.state', 'bill_requested')->assertJsonPath('data.tables.0.session.orders_count', 2)->assertJsonCount(2, 'data.tables.0.requests');
-        $this->actingAsUser($waiter)->getJson('/api/v1/tenant/tables/feed?after=0')->assertJsonPath('data.open', 2);
+        $live->assertJsonPath('data.tables.0.state', 'bill_requested')->assertJsonPath('data.tables.0.session.orders_count', 2)->assertJsonCount(3, 'data.tables.0.requests');
+        $this->actingAsUser($waiter)->getJson('/api/v1/tenant/tables/feed?after=0')->assertJsonPath('data.open', 3);
         $sessionId = $live->json('data.tables.0.session.id');
         $this->actingAsUser($waiter)->getJson("/api/v1/tenant/tables/sessions/{$sessionId}")->assertOk()
             ->assertJsonPath('data.orders.0.customer_name', 'Kabir')->assertJsonPath('data.totals.due', $view->json('data.session.totals.total'));
@@ -143,5 +148,32 @@ class QrOrderingTest extends OrderingTestCase
         $this->app['auth']->forgetGuards();
         $this->getJson("/api/v1/site/tables/{$token}", $this->site())->assertForbidden();
         $this->tableOrder($token, 'Guest', [['item_id' => $this->items['naan']->id, 'quantity' => 1]])->assertStatus(422)->assertJsonPath('meta.code', 'qr_unavailable');
+    }
+
+    public function test_guests_can_say_they_paid_by_upi_and_the_owner_gets_a_whatsapp_for_each_order(): void
+    {
+        $owner = $this->ownerOf($this->tenant);
+        $owner->update(['phone' => '+919829000001']);
+        $this->actingAsUser($owner)->postJson('/api/v1/tenant/tables', ['label' => 'T1', 'seats' => 4])->assertCreated();
+        $this->app['auth']->forgetGuards();
+        $token = $this->token('T1');
+
+        // Nothing ordered yet: nothing to pay.
+        $this->postJson("/api/v1/site/tables/{$token}/requests", ['type' => 'paid'], $this->site())->assertStatus(422)->assertJsonPath('meta.code', 'no_session');
+
+        // Order alerts are off by default.
+        $this->tableOrder($token, 'Kabir', [['item_id' => $this->items['naan']->id, 'quantity' => 2]])->assertCreated();
+        Notification::assertNotSentTo(new AnonymousNotifiable, DailySummaryMessage::class);
+
+        $this->asTenant(fn () => app(DailySummary::class)->save(array_replace(app(DailySummary::class)->get(), ['orders' => true])));
+        $placed = $this->tableOrder($token, 'Isha', [['item_id' => $this->items['lassi']->id, 'quantity' => 1]])->assertCreated()->json('data.order');
+        Notification::assertSentTo(new AnonymousNotifiable, DailySummaryMessage::class, fn ($n, $channels, $to) => $to->routes['whatsapp'] === '+919829000001'
+            && $channels === ['whatsapp'] && str_contains($n->text, "New order #{$placed['number']}") && str_contains($n->text, 'Isha') && str_contains($n->text, '/dashboard/orders'));
+
+        $this->postJson("/api/v1/site/tables/{$token}/requests", ['type' => 'paid'], $this->site())->assertOk()
+            ->assertJsonPath('message', 'Thank you! The staff will check your payment.')->assertJsonPath('data.open_requests', ['paid']);
+        $this->postJson("/api/v1/site/tables/{$token}/requests", ['type' => 'paid'], $this->site())->assertOk();
+        $this->assertSame(1, $this->asTenant(fn () => TableRequest::where('type', 'paid')->count()));
+        $this->actingAsUser($owner)->getJson('/api/v1/tenant/tables/live')->assertJsonPath('data.tables.0.requests.0.type', 'paid');
     }
 }

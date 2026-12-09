@@ -62,7 +62,7 @@ class DineIn
     {
         return DB::transaction(function () use ($table, $type) {
             $session = TableSession::where('dining_table_id', $table->id)->where('status', 'open')->latest('id')->first();
-            if ($type === 'bill' && ! $session) {
+            if (in_array($type, ['bill', 'paid'], true) && ! $session) {
                 throw new ApiException('There is nothing to bill at this table yet.', 422, 'no_session');
             }
             $open = TableRequest::where('dining_table_id', $table->id)->where('type', $type)->whereNull('resolved_at')

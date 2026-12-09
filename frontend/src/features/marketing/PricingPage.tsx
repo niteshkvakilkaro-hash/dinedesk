@@ -11,9 +11,9 @@ export default function PricingPage() {
     <>
       <PageStage>
         <div className="mx-auto max-w-2xl px-5 pb-14 pt-12 text-center sm:pb-16 sm:pt-16">
-          <p className="text-sm font-bold uppercase tracking-wider text-[#ffb36b]">{t('mk.nav.pricing')}</p>
+          <p className="text-sm font-bold uppercase tracking-wider text-brand">{t('mk.nav.pricing')}</p>
           <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-6xl">{t('mk.pricing.title')}</h1>
-          <p className="mt-4 text-lg text-white/72">{t('mk.pricing.lead')}</p>
+          <p className="mt-4 text-lg text-muted">{t('mk.pricing.lead')}</p>
         </div>
       </PageStage>
       <section className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6">

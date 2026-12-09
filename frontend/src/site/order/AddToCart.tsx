@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Minus, Plus } from 'lucide-react';
 import { cartChoice, lineKey, MAX_QTY, useCart } from '../cart';
-import { useLocalized, useSite } from '../data';
+import { useLocalized, useSite, useSiteMenu } from '../data';
+import { pairings } from './pairings';
 import { FoodTypeMark } from '../components/bits';
 import type { MenuItem } from '../types';
 import { SiteDialog, useSkin } from './skin';
@@ -22,7 +23,7 @@ export function useCanOrder(item?: MenuItem) {
 }
 
 /** "Add" for a dish: simple dishes go straight in; dishes with options open a chooser. */
-export function AddButton({ item, className = '', label }: { item: MenuItem; className?: string; label?: string }) {
+export function AddButton({ item, className = '', label, round = false }: { item: MenuItem; className?: string; label?: string; round?: boolean }) {
   const { t } = useTranslation();
   const l = useLocalized();
   const skin = useSkin();
@@ -72,12 +73,12 @@ export function AddButton({ item, className = '', label }: { item: MenuItem; cla
       <button
         type="button"
         onClick={hasOptions ? () => setChoosing(true) : addSimple}
-        className={`inline-flex min-h-11 items-center gap-1.5 px-4 text-sm ${skin.primary} ${className}`}
+        className={round ? `s-add-round relative ${skin.primary} ${className}` : `inline-flex min-h-11 items-center gap-1.5 px-4 text-sm ${skin.primary} ${className}`}
         aria-label={t('order.addNamed', { name: l(item, 'name') })}
       >
-        <Plus className="h-4 w-4" aria-hidden="true" />
-        {label ?? t('order.add')}
-        {optionCount > 0 && <span className="ms-1 rounded-full bg-white/25 px-1.5 text-xs tabular-nums">{optionCount}</span>}
+        <Plus className={round ? 'h-5 w-5' : 'h-4 w-4'} aria-hidden="true" />
+        {!round && (label ?? t('order.add'))}
+        {optionCount > 0 && <span className={round ? 's-add-count tabular-nums' : 'ms-1 rounded-full bg-white/25 px-1.5 text-xs tabular-nums'}>{optionCount}</span>}
       </button>
       {hasOptions && <DishOptions item={item} open={choosing} onClose={() => setChoosing(false)} />}
     </>
@@ -155,7 +156,12 @@ export function DishOptions({ item, open, onClose }: { item: MenuItem; open: boo
         </div>
       }
     >
-      {item.image && <img src={item.image.src} alt="" className="mb-4 aspect-[16/9] w-full rounded-[inherit] object-cover" />}
+      {item.image && (
+        <div className="s-options-photo">
+          <img src={item.image.src} alt="" className="aspect-[16/10] w-full object-cover" />
+          {(item.is_chefs_special || item.is_bestseller) && <span className="s-photo-badge">{item.is_chefs_special ? t('site.chefsSpecial') : t('site.bestseller')}</span>}
+        </div>
+      )}
       <p className="flex items-center gap-2 text-sm">
         <FoodTypeMark type={item.food_type} />
         {l(item, 'description')}
@@ -170,12 +176,13 @@ export function DishOptions({ item, open, onClose }: { item: MenuItem; open: boo
       {variants.length > 0 && (
         <fieldset className="mt-5 min-w-0">
           <legend className="font-bold">{t('order.chooseSize')}</legend>
-          <div className="mt-2 grid gap-2">
+          {/* Size tiles side by side (food-app style); the chosen one is filled with the theme colour. */}
+          <div className={`mt-2 grid gap-2 ${variants.length === 2 || variants.length === 4 ? 'grid-cols-2' : 'grid-cols-3'}`}>
             {variants.map((v) => (
-              <label key={v.id} className={`flex min-h-12 cursor-pointer items-center gap-3 px-3 ${skin.chip} has-[:checked]:ring-2 has-[:checked]:ring-[var(--t-primary)]`}>
-                <input type="radio" name={`variant-${item.id}`} checked={variantId === v.id} onChange={() => setVariantId(v.id)} className="h-4 w-4 accent-[var(--t-primary)]" />
-                <span className="flex-1">{l(v, 'name')}</span>
-                <span className="tabular-nums">{money(v.price)}</span>
+              <label key={v.id} className="s-size-tile">
+                <input type="radio" name={`variant-${item.id}`} checked={variantId === v.id} onChange={() => setVariantId(v.id)} className="sr-only" />
+                <span className="s-size-name">{l(v, 'name')}</span>
+                <span className="s-size-price tabular-nums">{money(v.price)}</span>
               </label>
             ))}
           </div>
@@ -223,6 +230,34 @@ export function DishOptions({ item, open, onClose }: { item: MenuItem; open: boo
         <span className="font-bold">{t('order.note')}</span> <span className="text-sm text-t-muted">({t('order.optional')})</span>
         <input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={200} placeholder={t('order.notePlaceholder')} className={`mt-2 block min-h-11 w-full px-3 ${skin.input}`} />
       </label>
+      <GoesWell item={item} />
     </SiteDialog>
+  );
+}
+
+/** "Goes well with" in the dish sheet: up to three one-tap dishes (no options) from other categories. */
+function GoesWell({ item }: { item: MenuItem }) {
+  const { t } = useTranslation();
+  const l = useLocalized();
+  const money = useMoney();
+  const { data: menu } = useSiteMenu();
+  const picks = useMemo(() => pairings(menu, [item.id], 8).filter((i) => !i.variants.length && !i.addon_groups.length).slice(0, 3), [menu, item.id]);
+  if (!picks.length) return null;
+  return (
+    <section className="mt-6" aria-label={t('order.goesWell')}>
+      <h3 className="font-bold">{t('order.goesWell')}</h3>
+      <ul className="s-pair-row mt-2">
+        {picks.map((p) => (
+          <li key={p.id} className="s-pair">
+            {p.image ? <img src={p.image.src} alt="" loading="lazy" className="s-pair-img" /> : <span className="s-pair-img" aria-hidden="true" />}
+            <span className="min-w-0 flex-1">
+              <span className="line-clamp-1 text-sm font-bold">{l(p, 'name') ?? p.name}</span>
+              <span className="text-sm tabular-nums text-t-muted">{money(p.price)}</span>
+            </span>
+            <AddButton item={p} round />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

@@ -3,24 +3,19 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { animate, AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
 import { ArrowRight, BellRing, Check, CheckCircle2, Palette, PlayCircle, QrCode, ReceiptText, Sparkles, Store, Users } from 'lucide-react';
-import { PLATFORM_DOMAIN, tenantSiteUrl } from '@/lib/host';
+import { PLATFORM_DOMAIN } from '@/lib/host';
 import { featurePath, MODULES } from './content';
 import { CtaBand, Faq, Heading, Plans, ThemeShowcase, useTrialNote } from './parts';
-import { DEMO_SLUG } from './content';
 import { THEME_KEYS, THEMES } from '@/themes/registry';
 import type { ThemeKey } from '@/themes/types';
 import { marketingHead, usePageMeta } from './seo';
 import { SavingsCalculator } from './Savings';
-import coastalDesktop from './assets/hero/coastal-desktop.webp';
-import coastalPhone from './assets/hero/coastal-phone.webp';
-import emberDesktop from './assets/hero/ember-desktop.webp';
-import emberPhone from './assets/hero/ember-phone.webp';
-import rajwadaDesktop from './assets/hero/rajwada-desktop.webp';
-import rajwadaPhone from './assets/hero/rajwada-phone.webp';
-import bistroDesktop from './assets/hero/bistro-desktop.webp';
-import bistroPhone from './assets/hero/bistro-phone.webp';
-import kulhadDesktop from './assets/hero/kulhad-desktop.webp';
-import kulhadPhone from './assets/hero/kulhad-phone.webp';
+import appQsr from './assets/app/qsr-home.webp';
+import appHaveli from './assets/app/haveli-home.webp';
+import appCoastal from './assets/app/coastal-home.webp';
+import appEmber from './assets/app/ember-home.webp';
+import appMenu from './assets/app/haveli-menu.webp';
+import appDish from './assets/app/haveli-dish.webp';
 import dashboardPos from './assets/dashboard-pos.webp';
 
 /** True when this visit started from the pre-rendered HTML (see scripts/prerender.mjs). */
@@ -55,11 +50,14 @@ function Reveal({ children, className, delay = 0 }: { children: ReactNode; class
   );
 }
 
-/** Cursor spotlight for .mk-spot cards. */
+/** Cursor spotlight for .mk-spot cards, plus a small 3D tilt toward the pointer (--tx / --ty, see index.css). */
 function spot(e: PointerEvent<HTMLElement>) {
-  const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
-  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  el.style.setProperty('--my', `${e.clientY - r.top}px`);
+  el.style.setProperty('--tx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+  el.style.setProperty('--ty', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
 }
 
 /** "Your website, orders and billing. All in one place." → the second sentence gets the gradient (any script's full stop). */
@@ -82,22 +80,22 @@ export default function Landing() {
 
   return (
     <>
-      {/* Hero: a dark stage inside the page, with moving light, a grid and grain behind the copy. */}
+      {/* Hero: a light stage with soft orange light, the copy on one side and three phones on the other. */}
       <section className="px-2 pt-2 sm:px-4 sm:pt-4">
-        <div className="mk-stage relative overflow-hidden rounded-[1.75rem] text-white sm:rounded-[2.25rem]">
+        <div className="mk-stage relative overflow-hidden rounded-[1.75rem] text-ink sm:rounded-[2.25rem]">
           <div className="mk-aurora -left-24 -top-32 h-[28rem] w-[28rem] bg-[#c2410c]" aria-hidden="true" />
           <div className="mk-aurora right-[-8rem] top-10 h-[24rem] w-[24rem] bg-[#f2b544] [animation-delay:-6s]" aria-hidden="true" />
-          <div className="mk-aurora bottom-[-10rem] left-1/3 h-[22rem] w-[22rem] bg-[#be123c] opacity-40 [animation-delay:-12s]" aria-hidden="true" />
+          <div className="mk-aurora bottom-[-10rem] left-1/3 h-[22rem] w-[22rem] bg-[#fb923c] [animation-delay:-12s]" aria-hidden="true" />
           <div className="mk-grid" aria-hidden="true" />
           <div className="mk-grain" aria-hidden="true" />
 
           <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-5 pb-12 pt-10 sm:px-8 sm:pt-16 lg:grid-cols-[1.08fr_1fr] lg:gap-8 lg:pb-16">
             <div>
-              <motion.p {...rise(0)} className="mk-glass inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs font-bold text-white/85 sm:text-sm">
+              <motion.p {...rise(0)} className="mk-glass inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs font-bold text-ink/80 sm:text-sm">
                 <span className="mk-pulse h-2 w-2 rounded-full bg-[#4ade80]" aria-hidden="true" />
                 {t('mk.hero.eyebrow')}
               </motion.p>
-              <motion.h1 {...rise(1)} className="mt-6 text-[2.4rem] font-extrabold leading-[1.04] tracking-tight sm:text-[3.4rem] lg:text-[3.55rem]">
+              <motion.h1 {...rise(1)} className="mt-6 text-[2.4rem] font-extrabold leading-[1.04] tracking-tight text-ink sm:text-[3.4rem] lg:text-[3.6rem]">
                 {titleA}
                 {titleB && (
                   <>
@@ -106,7 +104,7 @@ export default function Landing() {
                   </>
                 )}
               </motion.h1>
-              <motion.p {...rise(2)} className="mt-5 max-w-xl text-lg leading-relaxed text-white/72">
+              <motion.p {...rise(2)} className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
                 {t('mk.hero.lead')}
               </motion.p>
               <motion.div {...rise(3)} className="mt-8 flex flex-wrap items-center gap-3">
@@ -114,23 +112,23 @@ export default function Landing() {
                   {t('mk.hero.primary')}
                   <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
-                <Link to="/demo" className="mk-glass inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-base font-bold text-white transition-colors hover:bg-white/12">
-                  <PlayCircle className="h-5 w-5 text-[#ffb36b]" aria-hidden="true" />
+                <Link to="/demo" className="mk-glass inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-base font-bold text-ink transition-colors hover:bg-white">
+                  <PlayCircle className="h-5 w-5 text-brand" aria-hidden="true" />
                   {t('mk.nav.demo')}
                 </Link>
-                <Link to="/themes" className="inline-flex min-h-12 items-center px-2 text-base font-semibold text-white/80 underline-offset-4 hover:text-white hover:underline">
+                <Link to="/themes" className="inline-flex min-h-12 items-center px-2 text-base font-semibold text-ink/75 underline-offset-4 hover:text-ink hover:underline">
                   {t('mk.hero.secondary')}
                 </Link>
               </motion.div>
               {trial && (
-                <motion.p {...rise(4)} className="mt-4 text-sm text-white/60">
+                <motion.p {...rise(4)} className="mt-4 text-sm text-muted">
                   {trial}
                 </motion.p>
               )}
-              <motion.ul {...rise(5)} className="mt-7 flex flex-wrap gap-x-6 gap-y-2.5 text-sm font-semibold text-white/85">
+              <motion.ul {...rise(5)} className="mt-7 flex flex-wrap gap-x-6 gap-y-2.5 text-sm font-semibold text-ink/80">
                 {points.map((p) => (
                   <li key={p} className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#4ade80]" aria-hidden="true" />
+                    <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
                     {p}
                   </li>
                 ))}
@@ -323,21 +321,32 @@ const ORDERS = [
   { n: 1026, table: 2, items: 'Laal Maas · Jeera Rice', total: '₹612' },
 ];
 
-/** Hero slides: the same demo website on a laptop and a phone (screenshots taken from the demo sites). */
-const SLIDES: { key: ThemeKey; desktop: string; phone: string }[] = [
-  { key: 'coastal', desktop: coastalDesktop, phone: coastalPhone },
-  { key: 'ember', desktop: emberDesktop, phone: emberPhone },
-  { key: 'rajwada', desktop: rajwadaDesktop, phone: rajwadaPhone },
-  { key: 'bistro', desktop: bistroDesktop, phone: bistroPhone },
-  { key: 'kulhad', desktop: kulhadDesktop, phone: kulhadPhone },
+/** The middle phone shows each of these demo websites in turn (captured from the demo sites). */
+const SLIDES: { key: ThemeKey; src: string }[] = [
+  { key: 'qsr', src: appQsr },
+  { key: 'haveli', src: appHaveli },
+  { key: 'coastal', src: appCoastal },
+  { key: 'ember', src: appEmber },
 ];
-const SLIDE_MS = 5000;
+const SLIDE_MS = 4200;
+
+/** A phone frame around a screen capture (390 × 844). */
+function Phone({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={`mk-phone ${className}`}>
+      <div className="relative aspect-[390/844] overflow-hidden rounded-[1.7rem] bg-white">
+        {children}
+        <span className="absolute left-1/2 top-2 h-[1.15rem] w-[34%] -translate-x-1/2 rounded-full bg-[#0c0a09]" aria-hidden="true" />
+      </div>
+    </div>
+  );
+}
 
 /**
- * The hero picture: a slider of real demo websites on a laptop and a phone in 3D, with live
- * interface cards built in HTML on top (sharp at any size, translated). Moves on every few seconds
- * (paused while pointed at or once a slide is picked; still with reduced motion) and tilts a little
- * towards the cursor on desktop.
+ * The hero picture: three phones in 3D showing the restaurant website a guest sees (menu, home,
+ * dish options), with live cards built in HTML on top (sharp at any size, translated). The middle
+ * phone moves through the themes every few seconds (paused while pointed at or once a theme is
+ * picked; still with reduced motion) and the whole group tilts a little towards the cursor.
  */
 function HeroVisual() {
   const { t } = useTranslation();
@@ -348,11 +357,10 @@ function HeroVisual() {
   const [picked, setPicked] = useState(false);
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
-  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-14, 2]), { stiffness: 120, damping: 18 });
-  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [10, 0]), { stiffness: 120, damping: 18 });
+  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-10, 10]), { stiffness: 120, damping: 18 });
+  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [8, -6]), { stiffness: 120, damping: 18 });
   const sliding = !reduce && !held && !picked;
   const current = SLIDES[slide];
-  const host = tenantSiteUrl(DEMO_SLUG[current.key]).replace(/^https?:\/\//, '');
 
   useEffect(() => {
     if (reduce) return undefined;
@@ -366,10 +374,9 @@ function HeroVisual() {
     return () => clearTimeout(id);
   }, [sliding, slide]);
 
-  // Fetch the next slide's pictures quietly, so the change is instant.
+  // Fetch the next screen quietly, so the change is instant.
   useEffect(() => {
-    const next = SLIDES[(slide + 1) % SLIDES.length];
-    for (const src of [next.desktop, next.phone]) new Image().src = src;
+    new Image().src = SLIDES[(slide + 1) % SLIDES.length].src;
   }, [slide]);
 
   const move = (e: PointerEvent<HTMLDivElement>) => {
@@ -384,113 +391,105 @@ function HeroVisual() {
     setHeld(false);
   };
   const o = ORDERS[order];
-  const fade = { initial: reduce ? false : { opacity: 0, scale: 1.03 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0 }, transition: { duration: 0.7, ease: EASE } } as const;
+  const fade = { initial: reduce ? false : { opacity: 0, scale: 1.04 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0 }, transition: { duration: 0.6, ease: EASE } } as const;
 
   return (
     <div onPointerEnter={() => setHeld(true)} onPointerLeave={leave}>
-    <div className="relative mx-auto w-full max-w-xl px-3 pt-6 [perspective:1600px] sm:px-6 lg:max-w-none" onPointerMove={move} role="img" aria-label={t('mk.hero.visualAlt')}>
-      <motion.div style={reduce ? { rotateY: -6, rotateX: 5 } : { rotateY, rotateX }} className="relative pb-14 pr-6 [transform-style:preserve-3d] sm:pr-10">
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#1a1613] shadow-2xl shadow-black/50">
-          <div className="flex h-9 items-center gap-2 border-b border-white/10 bg-[#211c18] px-3" aria-hidden="true">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-            <span className="ml-3 hidden max-w-xs flex-1 truncate rounded-md bg-white/5 px-3 py-0.5 text-center text-[11px] text-white/60 sm:block">{host}</span>
-          </div>
-          <div className="relative aspect-[16/10] bg-[#1a1613]">
+      <div className="relative mx-auto w-full max-w-[34rem] [perspective:1800px] lg:max-w-[37rem]" onPointerMove={move} role="img" aria-label={t('mk.hero.visualAlt')}>
+        {/* Soft orange disc behind the phones. */}
+        <div className="pointer-events-none absolute left-1/2 top-[46%] aspect-square w-[88%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle_at_40%_35%,#fff7ed,#fed7aa_50%,#fb923c_100%)] opacity-60 blur-[2px]" aria-hidden="true" />
+        <motion.div style={reduce ? undefined : { rotateY, rotateX }} className="relative aspect-[1/1.02] [transform-style:preserve-3d]">
+          <Phone className="absolute left-[1%] top-[13%] w-[36%] [transform:translateZ(-70px)_rotateY(16deg)_rotate(-7deg)]">
+            <img src={appMenu} alt="" width={780} height={1688} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
+          </Phone>
+          <Phone className="absolute right-[1%] top-[13%] w-[36%] [transform:translateZ(-70px)_rotateY(-16deg)_rotate(7deg)]">
+            <img src={appDish} alt="" width={780} height={1688} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
+          </Phone>
+          <Phone className="absolute left-[29%] top-0 w-[42%] [transform:translateZ(50px)]">
             <AnimatePresence initial={false}>
-              <motion.img key={current.key} src={current.desktop} alt="" width={2160} height={1350} {...(slide === 0 ? { fetchpriority: 'high' } : {})} className="absolute inset-0 h-full w-full object-cover object-top" {...fade} />
+              <motion.img key={current.key} src={current.src} alt="" width={780} height={1688} {...(slide === 0 ? { fetchpriority: 'high' } : {})} className="absolute inset-0 h-full w-full object-cover object-top" {...fade} />
             </AnimatePresence>
-          </div>
-        </div>
-        {/* The phone sits over the browser's bottom-right corner, a little nearer. */}
-        <div className="absolute bottom-0 right-0 w-[24%] max-w-[156px] overflow-hidden rounded-[1.5rem] border-[5px] border-[#0b0908] bg-[#0b0908] shadow-2xl shadow-black/60 [transform:translateZ(60px)]">
-          <div className="relative aspect-[390/844]">
-            <AnimatePresence initial={false}>
-              <motion.img key={current.key} src={current.phone} alt="" width={780} height={1688} className="absolute inset-0 h-full w-full object-cover object-top" {...fade} />
-            </AnimatePresence>
-          </div>
-        </div>
-      </motion.div>
+          </Phone>
+        </motion.div>
 
-      {/* Live order: a new one slides in every few seconds. */}
-      <div className="mk-float absolute left-0 top-0 w-[min(15.5rem,70%)]" aria-hidden="true">
-        <div className="mk-card overflow-hidden rounded-2xl p-3.5">
-          <div className="flex items-center gap-2.5">
-            <span className="mk-ring flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white">
-              <BellRing className="h-4 w-4" />
+        {/* Live order: a new one slides in every few seconds. */}
+        <div className="mk-float absolute -left-1 top-[4%] w-[min(14.5rem,58%)] sm:-left-4 lg:-left-2" aria-hidden="true">
+          <div className="mk-card overflow-hidden rounded-2xl p-3">
+            <div className="flex items-center gap-2.5">
+              <span className="mk-ring flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+                <BellRing className="h-4 w-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-brand-strong">{t('mk.hero.live.newOrder')}</p>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.p key={o.n} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35 }} className="truncate text-sm font-extrabold">
+                    #{o.n} · {t('mk.hero.live.table', { n: o.table })}
+                  </motion.p>
+                </AnimatePresence>
+              </div>
+            </div>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div key={o.n} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }} className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2 text-xs">
+                <span className="truncate text-muted">{o.items}</span>
+                <span className="shrink-0 font-extrabold">{o.total}</span>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* QR table card */}
+        <div className="mk-float absolute -right-1 top-[44%] hidden [animation-delay:-2s] sm:-right-6 sm:block lg:-right-12" aria-hidden="true">
+          <div className="mk-card flex items-center gap-3 rounded-2xl p-3 pr-4">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-soft text-brand-strong">
+              <QrCode className="h-6 w-6" />
             </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-brand-strong">{t('mk.hero.live.newOrder')}</p>
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.p key={o.n} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35 }} className="truncate text-sm font-extrabold">
-                  #{o.n} · {t('mk.hero.live.table', { n: o.table })}
-                </motion.p>
-              </AnimatePresence>
+            <div>
+              <p className="text-sm font-extrabold">{t('mk.hero.live.scan')}</p>
+              <p className="text-xs text-muted">{t('mk.hero.live.table', { n: 4 })}</p>
             </div>
           </div>
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.div key={o.n} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }} className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2 text-xs">
-              <span className="truncate text-muted">{o.items}</span>
-              <span className="shrink-0 font-extrabold">{o.total}</span>
-            </motion.div>
-          </AnimatePresence>
         </div>
-      </div>
 
-      {/* QR table card */}
-      <div className="mk-float absolute right-0 top-[34%] hidden [animation-delay:-2s] sm:block" aria-hidden="true">
-        <div className="mk-card flex items-center gap-3 rounded-2xl p-3 pr-4">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-ink text-gold">
-            <QrCode className="h-6 w-6" />
-          </span>
-          <div>
-            <p className="text-sm font-extrabold">{t('mk.hero.live.scan')}</p>
-            <p className="text-xs text-muted">{t('mk.hero.live.table', { n: 4 })}</p>
+        {/* GST bill */}
+        <div className="mk-float absolute bottom-[2%] left-[2%] w-[min(13rem,52%)] [animation-delay:-4s] lg:-left-10 lg:bottom-[-3%]" aria-hidden="true">
+          <div className="mk-card rounded-2xl p-3.5 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 font-extrabold">
+                <ReceiptText className="h-4 w-4 text-brand" />
+                {t('mk.hero.live.bill')}
+              </span>
+              <span className="rounded-full bg-success-soft px-2 py-0.5 text-[10px] font-bold text-success">{t('mk.hero.live.paid')} · UPI</span>
+            </div>
+            <dl className="mt-2.5 space-y-1 tabular-nums text-muted">
+              <div className="flex justify-between"><dt>CGST 2.5%</dt><dd>₹25.65</dd></div>
+              <div className="flex justify-between"><dt>SGST 2.5%</dt><dd>₹25.65</dd></div>
+              <div className="flex justify-between border-t border-dashed border-line pt-1.5 text-sm font-extrabold text-ink"><dt>{t('mk.hero.live.total')}</dt><dd>₹1,092</dd></div>
+            </dl>
           </div>
         </div>
       </div>
 
-      {/* GST bill */}
-      <div className="mk-float absolute bottom-0 left-0 w-[min(13.5rem,62%)] [animation-delay:-4s] sm:left-[3%]" aria-hidden="true">
-        <div className="mk-card rounded-2xl p-3.5 text-xs">
-          <div className="flex items-center justify-between">
-            <span className="flex items-center gap-1.5 font-extrabold">
-              <ReceiptText className="h-4 w-4 text-brand" />
-              {t('mk.hero.live.bill')}
-            </span>
-            <span className="rounded-full bg-success-soft px-2 py-0.5 text-[10px] font-bold text-success">{t('mk.hero.live.paid')} · UPI</span>
-          </div>
-          <dl className="mt-2.5 space-y-1 tabular-nums text-muted">
-            <div className="flex justify-between"><dt>CGST 2.5%</dt><dd>₹25.65</dd></div>
-            <div className="flex justify-between"><dt>SGST 2.5%</dt><dd>₹25.65</dd></div>
-            <div className="flex justify-between border-t border-dashed border-line pt-1.5 text-sm font-extrabold text-ink"><dt>{t('mk.hero.live.total')}</dt><dd>₹1,092</dd></div>
-          </dl>
-        </div>
+      {/* Pick a theme for the middle phone: one pill per theme, the current one with its timer. */}
+      <div className="relative mt-6 flex flex-wrap justify-center gap-1.5" role="group" aria-label={t('mk.themes.title')}>
+        {SLIDES.map((sl, i) => {
+          const on = i === slide;
+          return (
+            <button
+              key={sl.key}
+              type="button"
+              aria-pressed={on}
+              onClick={() => {
+                setSlide(i);
+                setPicked(true);
+              }}
+              className={`relative overflow-hidden rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${on ? 'bg-ink text-white' : 'border border-ink/10 bg-white/80 text-ink/70 hover:bg-white hover:text-ink'}`}
+            >
+              {THEMES[sl.key].name}
+              {on && sliding && <span key={slide} className="mk-progress absolute inset-x-0 bottom-0 h-0.5 origin-left bg-brand" style={{ animationDuration: `${SLIDE_MS}ms` }} aria-hidden="true" />}
+            </button>
+          );
+        })}
       </div>
-    </div>
-
-    {/* Pick a theme: one pill per slide, the current one with its timer. */}
-    <div className="relative mt-5 flex flex-wrap justify-center gap-1.5" role="group" aria-label={t('mk.themes.title')}>
-      {SLIDES.map((sl, i) => {
-        const on = i === slide;
-        return (
-          <button
-            key={sl.key}
-            type="button"
-            aria-pressed={on}
-            onClick={() => {
-              setSlide(i);
-              setPicked(true);
-            }}
-            className={`relative overflow-hidden rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${on ? 'bg-white text-[#14110f]' : 'bg-white/8 text-white/70 hover:bg-white/15 hover:text-white'}`}
-          >
-            {THEMES[sl.key].name}
-            {on && sliding && <span key={slide} className="mk-progress absolute inset-x-0 bottom-0 h-0.5 origin-left bg-[#c2410c]" style={{ animationDuration: `${SLIDE_MS}ms` }} aria-hidden="true" />}
-          </button>
-        );
-      })}
-    </div>
     </div>
   );
 }
@@ -502,13 +501,13 @@ function FeatureMarquee() {
   const items = [...MODULES.map(({ key }) => t(`mk.modules.items.${key}.title`)), ...india];
   const row = (copy: number) =>
     items.map((label, i) => (
-      <span key={`${copy}-${i}`} className="flex shrink-0 items-center gap-3 px-5 text-sm font-semibold text-white/70">
-        <Sparkles className="h-3.5 w-3.5 text-[#f2b544]" />
+      <span key={`${copy}-${i}`} className="flex shrink-0 items-center gap-3 px-5 text-sm font-semibold text-ink/65">
+        <Sparkles className="h-3.5 w-3.5 text-brand" />
         {label}
       </span>
     ));
   return (
-    <div className="mk-marquee relative overflow-hidden border-t border-white/10 py-4" aria-hidden="true">
+    <div className="mk-marquee relative overflow-hidden border-t border-ink/8 py-4" aria-hidden="true">
       <div className="mk-marquee-track">
         {row(0)}
         {row(1)}

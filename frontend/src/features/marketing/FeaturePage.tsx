@@ -26,29 +26,29 @@ function Feature({ featureKey, slug }: { featureKey: string; slug: string }) {
     <>
       <PageStage>
         <div className="mx-auto max-w-4xl px-5 pb-14 pt-10 text-center sm:px-8 sm:pb-16 sm:pt-14">
-          <nav aria-label="Breadcrumb" className="flex items-center justify-center gap-1 text-sm text-white/65">
-            <Link to="/#features" className="hover:text-white">
+          <nav aria-label="Breadcrumb" className="flex items-center justify-center gap-1 text-sm text-muted">
+            <Link to="/#features" className="hover:text-ink">
               {t('mk.feature.backHome')}
             </Link>
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            <span aria-current="page" className="text-white/85">{t(`${k}.eyebrow`)}</span>
+            <span aria-current="page" className="text-ink/85">{t(`${k}.eyebrow`)}</span>
           </nav>
-          <span className="mk-glass mx-auto mt-7 flex h-16 w-16 items-center justify-center rounded-2xl text-gold">
+          <span className="mk-glass mx-auto mt-7 flex h-16 w-16 items-center justify-center rounded-2xl text-brand">
             <Icon className="h-8 w-8" aria-hidden="true" />
           </span>
-          <p className="mt-5 text-sm font-bold uppercase tracking-wider text-[#ffb36b]">{t(`${k}.eyebrow`)}</p>
+          <p className="mt-5 text-sm font-bold uppercase tracking-wider text-brand">{t(`${k}.eyebrow`)}</p>
           <h1 className="mt-3 text-4xl font-extrabold leading-[1.06] tracking-tight sm:text-6xl">{t(`${k}.title`)}</h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg text-white/72">{t(`${k}.lead`)}</p>
+          <p className="mx-auto mt-5 max-w-2xl text-lg text-muted">{t(`${k}.lead`)}</p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             <Link to="/signup" className="btn-brand mk-glow mk-shine group !px-7 text-base">
               {t('mk.hero.primary')}
               <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </Link>
-            <Link to="/demo" className="mk-glass inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-base font-bold text-white transition-colors hover:bg-white/12">
+            <Link to="/demo" className="mk-glass inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-base font-bold text-ink transition-colors hover:bg-white">
               {t('mk.nav.demo')}
             </Link>
           </div>
-          {trial && <p className="mt-4 text-sm text-white/60">{trial}</p>}
+          {trial && <p className="mt-4 text-sm text-muted">{trial}</p>}
         </div>
       </PageStage>
 

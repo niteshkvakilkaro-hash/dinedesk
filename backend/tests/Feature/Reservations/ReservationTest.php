@@ -80,6 +80,17 @@ class ReservationTest extends OrderingTestCase
         $this->assertDatabaseHas('reservations', ['code' => $code, 'cancelled_by' => 'guest']);
     }
 
+    public function test_guest_can_say_what_the_booking_is_for(): void
+    {
+        Notification::fake();
+        $owner = $this->ownerOf($this->tenant);
+        $this->book(['occasion' => 'party'])->assertStatus(422)->assertJsonValidationErrors('occasion');
+        $this->book(['occasion' => 'birthday'])->assertCreated()->assertJsonPath('data.occasion', 'birthday');
+        $this->assertDatabaseHas('reservations', ['occasion' => 'birthday']);
+        Notification::assertSentTo([$owner], NewReservationForStaff::class, fn ($n) => str_ends_with($n->toWebPush($owner)['body'], '· Birthday'));
+        $this->book(['time' => '20:00'])->assertCreated()->assertJsonPath('data.occasion', null);
+    }
+
     public function test_auto_confirm_and_reject_with_reason(): void
     {
         Notification::fake();

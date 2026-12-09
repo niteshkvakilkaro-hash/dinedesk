@@ -30,7 +30,7 @@ export interface LiveTable {
   state: 'free' | 'occupied' | 'bill_requested' | 'cleaning' | 'inactive';
   cleaning_since: string | null;
   session: { id: number; opened_at: string; orders_count: number; active_orders: number; items_count: number; total: string; invoice: { id: number; number: string; total: string } | null } | null;
-  requests: { id: number; type: 'waiter' | 'bill'; created_at: string }[];
+  requests: { id: number; type: 'waiter' | 'bill' | 'paid' | 'water' | 'cutlery'; created_at: string }[];
   booking: { code: string; name: string; party_size: number; time: string; status: string } | null;
 }
 
@@ -64,7 +64,7 @@ export function useLiveTables(enabled = true) {
 
 interface TableFeed {
   latest_id: number;
-  new: { id: number; type: 'waiter' | 'bill'; table: string | null }[];
+  new: { id: number; type: 'waiter' | 'bill' | 'paid' | 'water' | 'cutlery'; table: string | null }[];
   open: number;
 }
 

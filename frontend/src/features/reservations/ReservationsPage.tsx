@@ -100,6 +100,7 @@ function BookingCard({ r, tables, showDate, onAsk }: { r: StaffReservation; tabl
               {t('reservationsAdmin.guests', { count: r.party_size })}
             </span>
             <Badge tone={TONE[r.status]}>{t(`site.res.status.${r.status}`)}</Badge>
+            {r.occasion && <Badge tone="seated">{t(`site.res.occasions.${r.occasion}`)}</Badge>}
             {r.source !== 'website' && <Badge tone="unpaid">{t(`reservationsAdmin.source.${r.source}`)}</Badge>}
           </div>
           <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">

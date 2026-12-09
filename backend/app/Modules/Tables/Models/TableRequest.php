@@ -10,7 +10,7 @@ class TableRequest extends Model
 {
     use BelongsToTenant;
 
-    public const TYPES = ['waiter', 'bill'];
+    public const TYPES = ['waiter', 'bill', 'paid', 'water', 'cutlery'];
 
     public $timestamps = false;
 

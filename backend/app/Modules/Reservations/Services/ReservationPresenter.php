@@ -18,6 +18,7 @@ class ReservationPresenter
             'starts_at' => $r->starts_at->toIso8601String(),
             'status' => $r->status,
             'notes' => $r->notes,
+            'occasion' => $r->occasion,
             'cancellable' => in_array($r->status, ['pending', 'confirmed'], true) && now()->lt($r->starts_at),
         ];
     }

@@ -1258,7 +1258,16 @@
       "another": "Look up another",
       "find": "Find my booking",
       "newBooking": "Make a new booking",
-      "onThisDevice": "Booked on this device:"
+      "onThisDevice": "Booked on this device:",
+      "occasion": "What is it for?",
+      "occasions": {
+        "birthday": "Birthday",
+        "anniversary": "Anniversary",
+        "date": "Date night",
+        "family": "Family",
+        "business": "Business",
+        "other": "Something else"
+      }
     },
     "table": {
       "pageTitle": "Your table",
@@ -1286,7 +1295,20 @@
       "waiter": "Waiter",
       "myOrder": "My table",
       "orderingFor": "Dine-in · Table {{label}}",
-      "servedHere": "We'll serve it at your table as soon as it's ready."
+      "servedHere": "We'll serve it at your table as soon as it's ready.",
+      "payTitle": "Pay {{amount}} by UPI",
+      "payApp": "Pay with a UPI app",
+      "showQr": "Show QR to scan",
+      "hideQr": "Hide QR",
+      "iPaid": "I've paid",
+      "payUpiNote": "After paying, tap “I've paid”. The staff will check it and close your table.",
+      "paidSent": "Thank you! The staff will check your payment.",
+      "paidWaiting": "Payment sent. The staff are checking it.",
+      "water": "Water",
+      "cutlery": "Cutlery",
+      "onTheWay": "Asked: {{what}}. It's on the way.",
+      "due": "Still to pay",
+      "shareBill": "Share bill on WhatsApp"
     },
     "offers": {
       "eyebrow": "Offers",
@@ -1549,7 +1571,156 @@
       "waText": "Hi, I requested the {{plan}} tiffin plan ({{code}})."
     },
     "hoursToday": "Open today",
-    "allDays": "All days"
+    "allDays": "All days",
+    "engage": {
+      "call": "Call {{name}}",
+      "callShort": "Call",
+      "openChat": "Ask us anything",
+      "closeChat": "Close chat"
+    },
+    "bot": {
+      "title": "{{name}} assistant",
+      "subtitle": "Instant answers · menu, timings, location",
+      "hello": "Hi! I'm the {{name}} assistant. Ask me about the menu, timings, location, offers or booking a table.",
+      "hi": "Hello! What would you like to know?",
+      "welcome": "Happy to help! Anything else?",
+      "noHours": "Our timings aren't listed here yet. Please ask us directly.",
+      "todayHours": "Today: {{from}} – {{to}}.",
+      "closedToday": "We're closed today.",
+      "allHours": "All timings",
+      "noAddress": "Our address isn't listed here yet. Please ask us directly.",
+      "address": "We're at {{address}}.",
+      "directions": "Get directions",
+      "contactPage": "Contact page",
+      "contactPageText": "All our contact details are on the contact page.",
+      "vegHere": "Here are some vegetarian favourites:",
+      "noVeg": "I couldn't find vegetarian dishes on the menu right now. Please ask us.",
+      "fullMenu": "See the full menu",
+      "bookYes": "Yes! You can book a table online in a minute.",
+      "bookNow": "Book a table",
+      "bookCall": "For a table, please call or message us.",
+      "rooms": "We have rooms. See photos, prices and book online.",
+      "seeRooms": "See rooms",
+      "noRooms": "We don't take room bookings online. Please ask us.",
+      "offerCode": "Use code {{code}} when you order.",
+      "offers": "We have offers running right now.",
+      "allOffers": "See all offers",
+      "noOffers": "No offers right now, but our food is worth it!",
+      "noOrdering": "We don't take orders on the website right now. Please call or message us.",
+      "ordering": "You can order online: {{types}}.",
+      "orderNow": "Order now",
+      "talk": "Sure, talk to us directly:",
+      "found": "Here's what I found on the menu:",
+      "popular": "Our most loved dishes:",
+      "dontKnow": "Sorry, I don't know that one. Ask us directly, or look through the menu.",
+      "whatsapp": "WhatsApp us",
+      "call": "Call us",
+      "suggestions": "Suggested questions",
+      "placeholder": "Type a dish or a question…",
+      "send": "Send",
+      "chip": {
+        "popular": "Popular dishes",
+        "hours": "Timings",
+        "location": "Location",
+        "veg": "Veg dishes",
+        "book": "Book a table",
+        "rooms": "Rooms",
+        "offers": "Offers",
+        "order": "Order online",
+        "talk": "Talk to us",
+        "track": "Track my order"
+      },
+      "noOrder": "I can't find an order from this phone. If you ordered on another phone, check My orders there.",
+      "myOrders": "My orders",
+      "trackIt": "Track it",
+      "orderStatus": "Order #{{number}}: {{status}}.",
+      "orderLink": "Here is order #{{number}}.",
+      "freeToday": "Free today at {{times}} (for 2). Pick a time and book in a minute."
+    },
+    "exit": {
+      "title": "Get our offers on WhatsApp",
+      "text": "New dishes and offers from {{name}}, now and then. No spam.",
+      "textCode": "Join our WhatsApp list and get a code for your next order.",
+      "name": "Your name",
+      "phone": "WhatsApp number",
+      "join": "Send me offers",
+      "consent": "We'll only send offers. Reply STOP any time to leave.",
+      "thanksTitle": "You're on the list!",
+      "thanksText": "Our next offer will come to your WhatsApp.",
+      "thanksCode": "Here is your code for your next order:",
+      "done": "Done",
+      "cartTitle": "Your order is waiting",
+      "cartText": "Your dishes are still in the cart. Finish your order in a few taps.",
+      "cartCta": "View my order"
+    },
+    "roomReq": {
+      "button": "Requests",
+      "title": "Room {{number}} · requests",
+      "lead": "Tap what you need. The front desk gets it at once.",
+      "otherPlaceholder": "What do you need?",
+      "send": "Send",
+      "sent": "Sent: {{what}}. It's on the way.",
+      "types": {
+        "housekeeping": "Clean my room",
+        "towels": "Fresh towels",
+        "water": "Drinking water",
+        "toiletries": "Toiletries",
+        "laundry": "Laundry",
+        "maintenance": "Something's broken",
+        "checkout": "Ready to check out",
+        "other": "Something else",
+        "pillow": "Extra pillow",
+        "blanket": "Extra blanket",
+        "wakeup": "Wake-up call"
+      },
+      "wakeAt": "Wake me at"
+    },
+    "fav": {
+      "add": "Save {{name}} to favourites",
+      "remove": "Remove {{name}} from favourites",
+      "filter": "Favourites"
+    },
+    "hub": {
+      "label": "Order",
+      "search": "Search {{count}} dishes…",
+      "searchLabel": "Search the menu",
+      "offers": "Offers",
+      "offer": "Exclusive offer",
+      "special": "Today's special",
+      "orderNow": "Order now",
+      "seeMenu": "See the menu",
+      "slide": "{{n}} of {{count}}",
+      "categories": "Explore categories",
+      "seeAll": "See all"
+    },
+    "luxe": {
+      "chefsPick": "Chef's pick",
+      "favourite": "Guest favourite",
+      "addToOrder": "Add to order",
+      "momentsEyebrow": "The experience",
+      "momentsTitle": "Made for every occasion",
+      "moment": {
+        "family": {
+          "title": "Family dinners",
+          "text": "Bring everyone together over a long, unhurried meal."
+        },
+        "celebrate": {
+          "title": "Celebrations",
+          "text": "Birthday or anniversary? Tell us when you book."
+        },
+        "quiet": {
+          "title": "An evening for two",
+          "text": "Good food, soft light and time to talk."
+        }
+      },
+      "scrollDown": "Scroll down",
+      "newsTitle": "Offers on WhatsApp",
+      "newsText": "New dishes and offers from {{name}}, first. Leave any time."
+    },
+    "popup": {
+      "welcome": "Welcome",
+      "cart": "You left something behind"
+    }
   },
   "website": {
     "title": "Website",
@@ -2486,11 +2657,17 @@
     },
     "request": {
       "waiter": "Waiter called",
-      "bill": "Bill asked"
+      "bill": "Bill asked",
+      "paid": "Paid by UPI · check",
+      "water": "Water asked",
+      "cutlery": "Cutlery asked"
     },
     "toast": {
       "waiter": "{{table}}: waiter called",
-      "bill": "{{table}}: bill asked"
+      "bill": "{{table}}: bill asked",
+      "paid": "{{table}}: paid by UPI, check",
+      "water": "{{table}}: water asked",
+      "cutlery": "{{table}}: cutlery asked"
     },
     "done": "Done",
     "sessionLine_one": "{{orders}} order · {{items}} items",
@@ -3073,7 +3250,42 @@
     "confirmText_one": "This goes to {{count}} guest by {{channel}}.",
     "confirmText_other": "This goes to {{count}} guests by {{channel}}.",
     "sent": "Sent",
-    "noneSent": "No messages sent yet."
+    "noneSent": "No messages sent yet.",
+    "popup": {
+      "kind": "Type of pop-up",
+      "kinds": {
+        "offer": "Offer",
+        "welcome": "Welcome",
+        "cart": "Cart reminder"
+      },
+      "kindHint": {
+        "offer": "Shows to everyone on the pages you pick.",
+        "welcome": "Shows only on a visitor's first visit.",
+        "cart": "Shows only when the guest has dishes in the cart."
+      },
+      "photo": "Dish photo",
+      "noPhoto": "No photo",
+      "delay": "Show after (seconds)",
+      "frequency": "How often",
+      "frequencies": {
+        "session": "Once per visit",
+        "daily": "Once a day",
+        "weekly": "Once a week",
+        "once": "Only once ever"
+      },
+      "pages": "Pages",
+      "pageNames": {
+        "home": "Home",
+        "menu": "Menu",
+        "offers": "Offers",
+        "reserve": "Book a table",
+        "rooms": "Rooms"
+      },
+      "pagesSome": "Shows only on the pages picked.",
+      "pagesAll": "Shows on every page (except checkout and orders).",
+      "stats": "Seen {{views}} times · {{clicks}} taps",
+      "rate": "{{rate}}% tapped"
+    }
   },
   "reports": {
     "title": "Reports",
@@ -3137,8 +3349,8 @@
     "occupancyChart": "Occupancy by day, {{value}}% overall",
     "roomsNote": "From your bookings' own nightly prices. Available room-nights use the rooms you have today.",
     "daily": {
-      "button": "Morning summary",
-      "title": "Morning summary for the owner",
+      "button": "WhatsApp alerts",
+      "title": "WhatsApp alerts and morning summary",
       "intro": "Every morning the owner gets yesterday's sales, orders, top dishes, bookings and low stock: real numbers from these reports, on WhatsApp and/or email.",
       "on": "Send the summary every morning",
       "offHint": "Off until you switch it on. Each WhatsApp message may cost a little.",
@@ -3155,7 +3367,10 @@
       "lastSent": "Last sent: {{date}}",
       "test": "Send me a test now",
       "testHint": "The test goes to the owner with today's numbers so far. Up to 5 an hour.",
-      "testSent": "Test summary sent."
+      "testSent": "Test summary sent.",
+      "ordersTitle": "New order alerts",
+      "ordersOn": "WhatsApp me every new order from the website or QR",
+      "ordersHint": "Goes to {{phone}}. Each WhatsApp message may cost a little."
     }
   },
   "hotel": {
@@ -3522,6 +3737,24 @@
       "which": "Calendar links work with Airbnb, Booking.com homes and apartments, Agoda Homes, Vrbo and similar listings. Hotel listings on MakeMyTrip, Goibibo or Booking.com need a channel manager or the site's own connection instead.",
       "otherSite": "Other site",
       "heldBy": "Booked on {{site}}"
+    },
+    "roomReq": {
+      "title": "Room requests",
+      "done": "Done",
+      "doneToast": "Marked done",
+      "types": {
+        "housekeeping": "Room cleaning",
+        "towels": "Fresh towels",
+        "water": "Drinking water",
+        "toiletries": "Toiletries",
+        "laundry": "Laundry pickup",
+        "maintenance": "Something to fix",
+        "checkout": "Ready to check out",
+        "other": "Other request",
+        "pillow": "Extra pillow",
+        "blanket": "Extra blanket",
+        "wakeup": "Wake-up call"
+      }
     }
   },
   "support": {
@@ -3755,7 +3988,7 @@
         "12 Indian languages",
         "GST-ready bills"
       ],
-      "visualAlt": "A restaurant website made with NikoBite, on a laptop and a phone",
+      "visualAlt": "Restaurant websites made with NikoBite, shown on three phones: the menu, the home page and a dish",
       "chipOrders": "Orders arrive live",
       "chipQr": "QR table ordering",
       "chipGst": "GST bill in one tap",
@@ -4166,6 +4399,16 @@
       "languages": "Indian languages",
       "commission": "Commission per order",
       "always": "Your website, always open"
+    },
+    "exit": {
+      "eyebrow": "Before you go",
+      "title": "See NikoBite live in one minute",
+      "text": "Open a real restaurant website made with NikoBite: menu, online ordering, QR and billing. No sign-up needed.",
+      "demo": "Open the live demo",
+      "trial": "Start free trial",
+      "whatsapp": "Ask on WhatsApp",
+      "waText": "Hi! I'd like to know more about NikoBite for my restaurant.",
+      "note": "Free trial · no card needed · cancel any time"
     }
   },
   "print": {
@@ -4744,5 +4987,14 @@
       "What can it do?",
       "Talk to a person"
     ]
+  },
+  "bell": {
+    "title": "Notifications",
+    "unread_one": "{{count}} new notification",
+    "unread_other": "{{count}} new notifications",
+    "hint": "Orders, bookings, hotel",
+    "empty": "All caught up",
+    "emptyHint": "New orders, table bookings and hotel requests show up here.",
+    "new": "New"
   }
 }

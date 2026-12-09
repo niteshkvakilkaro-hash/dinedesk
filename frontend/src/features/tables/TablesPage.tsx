@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { RequestIcon } from './RequestIcon';
 import { useTabParam } from '@/lib/urlParams';
 import QRCode from 'qrcode';
-import { BellRing, CalendarCheck, LayoutGrid, Pencil, Plus, Printer, QrCode, ReceiptText, RefreshCw, Trash2 } from 'lucide-react';
+import { CalendarCheck, LayoutGrid, Pencil, Plus, Printer, QrCode, ReceiptText, RefreshCw, Trash2 } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import { printPage } from '@/lib/print';
 import { formatINR, formatTime } from '@/lib/format';
@@ -196,7 +197,7 @@ function LiveCard({ table, onBill }: { table: LiveTable; onBill: (sessionId: num
         <ul className="space-y-1.5">
           {table.requests.map((r) => (
             <li key={r.id} className="flex items-center gap-2 rounded-lg bg-warn-soft px-2.5 py-1.5 text-sm font-semibold text-warn">
-              {r.type === 'bill' ? <ReceiptText className="h-4 w-4" aria-hidden="true" /> : <BellRing className="h-4 w-4" aria-hidden="true" />}
+              <RequestIcon type={r.type} />
               <span className="flex-1">
                 {t(`tablesAdmin.request.${r.type}`)} · {t('orders.minutesAgo', { count: minutesSince(r.created_at) })}
               </span>

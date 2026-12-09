@@ -6,6 +6,7 @@ import { LanguageToggle, Logo } from '@/components/Brand';
 import { useAuthStore } from '@/stores/auth';
 import { FEATURE_PAGES } from './content';
 import { HelpChat } from '@/components/HelpChat';
+import { MarketingExitIntent } from './ExitIntent';
 
 /** Header, footer and page frame for NikoBite's own marketing pages. */
 export default function MarketingLayout() {
@@ -138,6 +139,7 @@ export default function MarketingLayout() {
       <main id="main" className="flex-1">
         <Outlet />
         <HelpChat />
+        <MarketingExitIntent />
       </main>
 
       <footer className="border-t border-line bg-surface">

@@ -21,6 +21,7 @@ use App\Modules\Ordering\Notifications\CustomerNotifier;
 use App\Modules\Ordering\Notifications\NewOrderForStaff;
 use App\Modules\Ordering\Support\Money;
 use App\Modules\Plans\Services\FeatureService;
+use App\Modules\Reports\Services\DailySummary;
 use App\Modules\Settings\Services\TenantSettings;
 use App\Modules\Settings\Support\OpeningHours;
 use App\Modules\Tables\Models\DiningTable;
@@ -569,6 +570,7 @@ class OrderFlow
         $staff = User::where('tenant_id', $order->tenant_id)->where('status', 'active')->get()
             ->filter(fn (User $u) => in_array('orders.view', $u->tenantPermissions(), true));
         Notification::send($staff, new NewOrderForStaff($order));
+        app(DailySummary::class)->orderAlert($order);
         $this->notifier->placed($order);
         $this->kitchen->createFor($order);
         $this->emitOrder($order, 'order.created');

@@ -178,8 +178,13 @@ class SitePresenter
         $banners = $marketing ? Banner::where('is_active', true)
             ->where(fn ($q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
             ->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>=', now()))
-            ->orderBy('sort_order')->orderByDesc('id')->get()
-            ->map(fn ($b) => $b->only(['id', 'placement', 'title', 'title_hi', 'text', 'text_hi', 'cta_label', 'cta_link', 'coupon_code']) + ['translations' => Translations::clean($b->translations, ['title', 'text']), 'ends_at' => $b->ends_at?->toIso8601String()])->values()->all() : [];
+            ->with('menuItem')->orderBy('sort_order')->orderByDesc('id')->get()
+            ->map(fn ($b) => $b->only(['id', 'placement', 'kind', 'title', 'title_hi', 'text', 'text_hi', 'cta_label', 'cta_link', 'coupon_code', 'delay_seconds', 'frequency', 'pages']) + [
+                'translations' => Translations::clean($b->translations, ['title', 'text']),
+                'ends_at' => $b->ends_at?->toIso8601String(),
+                // The chosen dish's photo, only while the dish is on the menu.
+                'image' => $b->menuItem && $b->menuItem->is_available ? $this->images->present($b->menuItem->image) : null,
+            ])->values()->all() : [];
         $loyalty = app(Loyalty::class)->get();
         $loyaltyOn = $loyalty['enabled'] && $this->features->enabled($tenant, 'loyalty');
 

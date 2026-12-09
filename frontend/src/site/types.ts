@@ -179,6 +179,13 @@ export interface SiteBanner {
   cta_link: string | null;
   coupon_code: string | null;
   ends_at: string | null;
+  /** Pop-ups: offer, welcome (first visit only) or cart (only with dishes in the cart). */
+  kind?: 'offer' | 'welcome' | 'cart';
+  delay_seconds?: number;
+  frequency?: 'session' | 'daily' | 'weekly' | 'once';
+  pages?: ('home' | 'menu' | 'offers' | 'reserve' | 'rooms')[] | null;
+  /** Photo of the dish the owner picked. */
+  image?: SiteImage | null;
 }
 
 export interface GrowthInfo {

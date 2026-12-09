@@ -15,6 +15,14 @@ return [
     'reservation' => [
         'title' => 'ٹیبل بکنگ · :name',
         'body' => ':count مہمان · :date، :time · #:code',
+        'occasion' => [
+            'birthday' => 'سالگرہ',
+            'anniversary' => 'شادی کی سالگرہ',
+            'date' => 'ڈیٹ',
+            'family' => 'خاندان',
+            'business' => 'بزنس',
+            'other' => 'خاص موقع',
+        ],
     ],
     // Hotels: a room booking or an event (banquet) enquiry from the website.
     'hotel' => [
@@ -22,6 +30,20 @@ return [
         'room_body' => ':check_in → :check_out · #:code',
         'event_title' => 'تقریب کی پوچھ گچھ · :name',
         'event_body' => ':type · :date',
+        'request_title' => 'کمرہ :room · :what',
+        'requests' => [
+            'housekeeping' => 'کمرے کی صفائی',
+            'towels' => 'نئے تولیے',
+            'water' => 'پینے کا پانی',
+            'toiletries' => 'ٹوائلٹریز',
+            'laundry' => 'لانڈری پک اپ',
+            'maintenance' => 'کچھ ٹھیک کرنا ہے',
+            'pillow' => 'اضافی تکیہ',
+            'blanket' => 'اضافی کمبل',
+            'wakeup' => 'ویک اپ کال',
+            'checkout' => 'چیک آؤٹ کے لیے تیار',
+            'other' => 'دیگر درخواست',
+        ],
         'event_types' => [
             'wedding' => 'شادی',
             'birthday' => 'سالگرہ',
