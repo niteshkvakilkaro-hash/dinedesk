@@ -147,6 +147,7 @@ export default function DashboardLayout() {
     <div className="min-h-screen pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
       {session && <SupportBar session={session} />}
       <header className="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur">
+        <span className="dd-topline" aria-hidden="true" />
         <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <Logo to="/dashboard" compact />
@@ -199,7 +200,7 @@ export default function DashboardLayout() {
 
       <div className="lg:flex">
         {/* Desktop: grouped sidebar; it can shrink to icons to give big screens (POS, previews) more room. */}
-        <aside className={`sticky top-16 hidden h-[calc(100vh-4rem)] shrink-0 flex-col border-r border-side-line bg-side text-side-ink transition-[width] duration-200 lg:flex ${collapsed ? 'w-[4.5rem]' : 'w-60'}`}>
+        <aside className={`sticky top-16 hidden h-[calc(100vh-4rem)] shrink-0 flex-col border-r border-side-line bg-side dd-side-glow text-side-ink transition-[width] duration-200 lg:flex ${collapsed ? 'w-[4.5rem]' : 'w-60'}`}>
           <nav ref={sideNav} aria-label={t('dashboard.nav.label')} className="flex min-h-0 flex-1 flex-col">
             {/* Settings stays pinned at the bottom; the rest scrolls. */}
             {[groups.filter((g) => g.key !== 'settings'), groups.filter((g) => g.key === 'settings')].map((part, p) => !!part.length && (
@@ -219,7 +220,7 @@ export default function DashboardLayout() {
                           aria-current={active ? 'page' : undefined}
                           title={collapsed ? label : undefined}
                           aria-label={collapsed ? label : undefined}
-                          className={`relative flex min-h-9 items-center gap-3 rounded-lg px-3 text-sm font-semibold transition-colors ${active ? 'bg-side-active text-side-active-ink' : 'text-side-muted hover:bg-side-hover hover:text-side-ink'} ${collapsed ? 'justify-center' : ''}`}
+                          className={`dd-nav-link relative flex min-h-9 items-center gap-3 rounded-lg px-3 text-sm font-semibold ${active ? `bg-side-active text-side-active-ink ${collapsed ? '' : 'dd-nav-active'}` : 'text-side-muted hover:bg-side-hover hover:text-side-ink'} ${collapsed ? 'justify-center' : ''}`}
                         >
                           <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
                           {!collapsed && <span className="truncate">{label}</span>}
@@ -249,7 +250,9 @@ export default function DashboardLayout() {
               </div>
             )}
             {SETTINGS_PAGES.some((p) => pathname === p || pathname === `${p}/`) && <SettingsBackLink />}
-            <Outlet />
+            <div key={pathname.split('/').slice(0, 3).join('/')} className="dd-page-in">
+              <Outlet />
+            </div>
           </div>
         </main>
       </div>
