@@ -6,6 +6,8 @@ use App\Models\User;
 use App\Modules\Hotel\Models\RoomBooking;
 use App\Modules\Identity\Support\Roles;
 use App\Modules\Inventory\Models\InventoryItem;
+use App\Modules\Notify\Support\StaffText;
+use App\Modules\Ordering\Models\Order;
 use App\Modules\Plans\Services\FeatureService;
 use App\Modules\Reports\Notifications\DailySummaryMessage;
 use App\Modules\Reservations\Models\Reservation;
@@ -43,7 +45,8 @@ class DailySummary
     public static function defaults(): array
     {
         // Off until the owner switches it on: WhatsApp messages cost money.
-        return ['enabled' => false, 'whatsapp' => true, 'email' => false, 'hour' => 9];
+        // orders: a WhatsApp to the owner for every new order (also off until switched on).
+        return ['enabled' => false, 'whatsapp' => true, 'email' => false, 'hour' => 9, 'orders' => false];
     }
 
     public static function rules(): array
@@ -53,6 +56,7 @@ class DailySummary
             'whatsapp' => ['required', 'boolean'],
             'email' => ['required', 'boolean'],
             'hour' => ['required', 'integer', 'in:'.implode(',', self::HOURS)],
+            'orders' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -68,10 +72,41 @@ class DailySummary
             'whatsapp' => (bool) $data['whatsapp'],
             'email' => (bool) $data['email'],
             'hour' => (int) $data['hour'],
+            'orders' => (bool) ($data['orders'] ?? $this->get()['orders']),
         ];
         $this->settings->set(self::KEY, $clean);
 
         return $clean;
+    }
+
+    /**
+     * A WhatsApp to the owner the moment an order comes in (when switched on and the owner has
+     * a mobile number). Queued, so a slow WhatsApp API never delays the guest's order.
+     */
+    public function orderAlert(Order $order): bool
+    {
+        // Guest orders only (website, table QR, room QR): the team typed the others in themselves.
+        if (! in_array($order->source, ['website', 'qr', 'room'], true) || ! $this->get()['orders']) {
+            return false;
+        }
+        $tenant = Tenant::find($order->tenant_id);
+        $owner = $tenant ? $this->owner($tenant) : null;
+        if (! $owner?->phone) {
+            return false;
+        }
+        $t = StaffText::for($owner);
+        $parts = array_filter([
+            $t('order.title', ['number' => $order->number, 'total' => $order->total]),
+            $t("order.types.{$order->type}"),
+            $order->customer_name,
+            $order->customer_phone,
+            $order->scheduled_for ? $t('order.for', ['when' => $t->date($order->scheduled_for, 'D MMM, h:mm A', $tenant->timezone)]) : null,
+            rtrim((string) config('dinedesk.dashboard_url'), '/').'/dashboard/orders',
+        ]);
+        (new AnonymousNotifiable)->route('whatsapp', $owner->phone)
+            ->notify(new DailySummaryMessage(implode(' · ', $parts), $tenant->name, ['whatsapp']));
+
+        return true;
     }
 
     public function lastSentOn(): ?string

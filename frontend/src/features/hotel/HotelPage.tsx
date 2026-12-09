@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useOpenParam, useTabParam } from '@/lib/urlParams';
-import { BedDouble, ChevronLeft, ChevronRight, Hotel, Phone, Plus, Search, Sparkles } from 'lucide-react';
+import { BedDouble, BellRing, Check, ChevronLeft, ChevronRight, Hotel, Phone, Plus, Search, Sparkles } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import { formatDate, formatDateTime, formatPhone } from '@/lib/format';
 import { useLive } from '@/lib/realtime';
@@ -47,6 +47,54 @@ function List({ title, items, empty, onOpen, hint }: { title: string; items: Sta
   );
 }
 
+interface RoomRequestRow { id: number; room: string | null; type: string; note: string | null; created_at: string | null }
+
+/** Guest requests from the room QR (towels, cleaning…): newest needs first, one tap to close. */
+function RoomRequestsCard() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const q = useQuery({
+    queryKey: ['hotel', 'room-requests'],
+    queryFn: async () => (await api.get<RoomRequestRow[]>('/tenant/hotel/requests')).data,
+    refetchInterval: 30_000, // also refreshed live when a guest asks
+  });
+  const done = useMutation<{ data: RoomRequestRow[] }, ApiError, number>({
+    mutationFn: (id) => api.post<RoomRequestRow[]>(`/tenant/hotel/requests/${id}/done`),
+    onSuccess: (res) => {
+      qc.setQueryData(['hotel', 'room-requests'], res.data);
+      toast.success(t('hotel.roomReq.doneToast'));
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  if (!q.data?.length) return null;
+  const ago = (iso: string | null) => (iso ? Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000)) : 0);
+  return (
+    <section className="card overflow-hidden border-warn/30" aria-label={t('hotel.roomReq.title')}>
+      <h2 className="flex items-center gap-2 border-b border-ink/5 bg-warn-soft px-4 py-3 font-bold text-warn">
+        <BellRing className="h-4 w-4" aria-hidden="true" />
+        {t('hotel.roomReq.title')} <span>({q.data.length})</span>
+      </h2>
+      <ul className="divide-y divide-ink/5">
+        {q.data.map((r) => (
+          <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{t('hotel.roomNo', { number: r.room ?? '?' })} · {t(`hotel.roomReq.types.${r.type}`)}</span>
+              <span className="block text-sm text-muted">
+                {r.note ? `“${r.note}” · ` : ''}
+                {t('orders.minutesAgo', { count: ago(r.created_at) })}
+              </span>
+            </span>
+            <button type="button" className="btn-outline !min-h-10 text-sm" disabled={done.isPending} onClick={() => done.mutate(r.id)}>
+              <Check className="h-4 w-4" aria-hidden="true" />
+              {t('hotel.roomReq.done')}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function TodayTab({ onOpen }: { onOpen: (id: number) => void }) {
   const { t } = useTranslation();
   const q = useToday();
@@ -60,6 +108,7 @@ function TodayTab({ onOpen }: { onOpen: (id: number) => void }) {
         {stats.map(([k, v]) => <div key={k} className="card p-4"><dt className="text-sm text-muted">{t(`hotel.stats.${k}`)}</dt><dd className="text-2xl font-extrabold">{v}</dd></div>)}
       </dl>
       {d.stats.rooms === 0 && <EmptyState title={t('hotel.noRoomsTitle')}>{t('hotel.noRoomsText')}</EmptyState>}
+      <RoomRequestsCard />
       {!!d.requests.length && <List title={t('hotel.requestsTitle')} items={d.requests} empty="" onOpen={onOpen} />}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <List title={t('hotel.arrivals')} items={d.arrivals} empty={t('hotel.noArrivals')} onOpen={onOpen} hint={(s) => (s.check_in < d.date ? t('hotel.lateArrival') : !s.room ? t('hotel.needsRoom') : s.room.housekeeping !== 'clean' && s.room.housekeeping !== 'inspected' ? t('hotel.roomNotReady') : undefined)} />

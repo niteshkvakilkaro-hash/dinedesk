@@ -9,9 +9,10 @@ import { featuredItems, mapHref, telHref, useLocalized, useSiteGallery, useSiteM
 import { FoodTypeMark, SiteImg } from '../components/bits';
 import { Lightbox, Paragraphs, useStory } from '../components/shared';
 import type { GalleryItem, SectionKey, SiteData } from '../types';
-import { DishCard, DishRow, useDishPrice } from './DishCard';
+import { DishCard, useDishPrice } from './DishCard';
 import { Hours, MapFacade, SectionHead, themeStyle, useTodayHours } from './primitives';
 import { Reviews } from './Growth';
+import { Moments, spotlightPick } from './Luxe';
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
 const delay = (i: number) => ({ ['--i' as string]: i });
@@ -109,31 +110,23 @@ export function QuickActions({ site }: { site: SiteData }) {
 /** Royal themes keep the home page short: lists instead of big cards, like the reference app. */
 const isRoyal = (site: SiteData) => themeStyle(site).hero === 'royal';
 
-export function Signature({ site, extra: Extra }: { site: SiteData; extra?: ComponentType }) {
+export function Signature({ extra: Extra }: { site: SiteData; extra?: ComponentType }) {
   const { t } = useTranslation();
   const { data: menu } = useSiteMenu();
-  const royal = isRoyal(site);
-  // Whole rows: two columns in the royal list, three cards on desktop otherwise.
-  const items = featuredItems(menu, royal ? 4 : 6, royal ? 2 : 3);
+  // Whole rows of three cards on a computer.
+  const spot = spotlightPick(menu);
+  const items = featuredItems(menu, 7, 1).filter((i) => i.id !== spot?.id).slice(0, 6);
   if (!items.length) return null;
   return (
     <>
       <section className="s-section s-ruled" aria-labelledby="signature-title">
         <div className="s-wrap">
           <SectionHead id="signature-title" eyebrow={t('site.fromKitchen')} title={t('site.signatureTitle')} action={<MoreLink to="/menu">{t('site.fullMenu')}</MoreLink>} />
-          {royal ? (
-            <ul className="s-card mt-6 grid px-4 sm:px-6 md:mt-10 md:grid-cols-2 md:gap-x-10 [&>li]:border-t-line [&>li+li]:border-t md:[&>li:nth-child(2)]:border-t-0">
-              {items.map((item, i) => (
-                <DishRow key={item.id} item={item} index={i} compact />
-              ))}
-            </ul>
-          ) : (
-            <div className="s-scroller s-tilt-alt mt-10 md:mt-14">
-              {items.map((item, i) => (
-                <DishCard key={item.id} item={item} index={i} />
-              ))}
-            </div>
-          )}
+          <div className="s-scroller s-tilt-alt mt-8 md:mt-12">
+            {items.map((item, i) => (
+              <DishCard key={item.id} item={item} index={i} />
+            ))}
+          </div>
         </div>
       </section>
       {Extra && <Extra />}
@@ -492,6 +485,6 @@ export function HomeSections({ site, sections, extra }: { site: SiteData; sectio
   if (visitAt === -1) out.push(<Reserve key="reserve" site={site} />);
   // Real, published guest reviews (nothing when there are none).
   const at = out.findIndex((n) => (n as React.ReactElement).key === 'reserve');
-  out.splice(at === -1 ? out.length : at, 0, <Reviews key="reviews" site={site} />);
+  out.splice(at === -1 ? out.length : at, 0, <Moments key="moments" site={site} />, <Reviews key="reviews" site={site} />);
   return <>{out}</>;
 }

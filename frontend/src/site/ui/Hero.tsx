@@ -6,6 +6,7 @@ import { mapHref, telHref, useLocalized, whatsappHref } from '../data';
 import { SiteImg } from '../components/bits';
 import type { SiteData } from '../types';
 import { useParallax } from './motion';
+import { ScrollCue } from './Luxe';
 import { OpenBadge, themeStyle, useTodayHours, SplitWords } from './primitives';
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
@@ -142,6 +143,7 @@ function FullBleed({ site }: { site: SiteData }) {
           <InfoCard site={site} />
         </div>
       </div>
+      <ScrollCue />
     </section>
   );
 }
@@ -275,6 +277,7 @@ function Royal({ site }: { site: SiteData }) {
           </div>
         </div>
       </div>
+      <ScrollCue />
     </section>
   );
 }

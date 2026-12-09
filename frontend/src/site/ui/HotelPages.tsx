@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { BedDouble, CalendarCheck, CheckCircle2, Loader2, LogOut, Maximize2, Minus, PartyPopper, Plus, ShoppingBag, UtensilsCrossed, Users } from 'lucide-react';
+import { BedDouble, BellRing, CalendarCheck, CheckCircle2, Loader2, LogOut, Maximize2, Minus, PartyPopper, Plus, ShoppingBag, UtensilsCrossed, Users } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '@/lib/api';
 import { isIndianMobile } from '@/lib/format';
@@ -12,6 +12,7 @@ import { BillSummary } from '../order/Cart';
 import { rememberStay, rememberedStays, useActiveRoom, useGuestStay, useHotel, useRoom, useStayAvailability, ymdAdd, ymdLabel, ymdToday, type GuestStay, type RoomTypeInfo, type StayQuote } from '../hotel';
 import type { CustomerOrder, SiteData } from '../types';
 import { PageHeader } from './pages';
+import { RoomRequestsSheet } from './RoomRequests';
 import { siteHost } from '@/lib/host';
 
 const CONTACT_KEY = 'dd_checkout_contact';
@@ -513,12 +514,15 @@ export function RoomBar({ site }: { site: SiteData }) {
   const leave = useRoom((s) => s.leave);
   const lines = useCart((s) => s.lines);
   const setOpen = useCart((s) => s.setOpen);
+  const [asking, setAsking] = useState(false);
   if (!room || pathname.startsWith('/checkout') || pathname.startsWith('/r/')) return null;
   const count = cartCount(lines);
   return (
     <nav className="s-bar s-table-bar" aria-label={t('site.room.barLabel', { number: room.number })}>
       <span className="flex items-center gap-1.5 truncate px-3 font-semibold"><BedDouble className="h-[18px] w-[18px]" aria-hidden="true" />{t('site.room.short', { number: room.number })}</span>
-      <button type="button" onClick={leave}><LogOut className="h-[18px] w-[18px]" aria-hidden="true" />{t('site.room.leave')}</button>
+      <button type="button" onClick={() => setAsking(true)} aria-haspopup="dialog"><BellRing className="h-[18px] w-[18px]" aria-hidden="true" />{t('site.roomReq.button')}</button>
+      <button type="button" onClick={leave} aria-label={t('site.room.leave')} title={t('site.room.leave')}><LogOut className="h-[18px] w-[18px]" aria-hidden="true" /></button>
+      <RoomRequestsSheet site={site} token={room.token} number={room.number} open={asking} onClose={() => setAsking(false)} />
       {count > 0 ? (
         <button type="button" className="is-main" data-cart-target onClick={() => setOpen(true)} aria-label={t('order.viewCart', { count })}>
           <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />

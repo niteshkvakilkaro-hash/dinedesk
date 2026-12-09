@@ -16,6 +16,8 @@ Route::middleware(['auth:sanctum', 'tenant.user', 'throttle:api'])->prefix('tena
 // In-app alerts on the dashboard (each person's own). Dismissing works while read-only too.
 Route::middleware(['auth:sanctum', 'tenant.user', 'throttle:api'])->prefix('tenant/alerts')->group(function () {
     Route::get('/', [InAppAlertController::class, 'index']);
+    Route::get('feed', [InAppAlertController::class, 'feed']);
+    Route::post('feed/read', [InAppAlertController::class, 'readAll']);
     Route::post('{id}/read', [InAppAlertController::class, 'read'])->whereUuid('id')->name('saas.alerts.read');
 });
 

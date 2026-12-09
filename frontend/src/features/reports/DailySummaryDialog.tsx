@@ -8,7 +8,7 @@ import { intlLocale } from '@/i18n/locale';
 import { useSession } from '@/hooks/useSession';
 import { Dialog, ErrorState, SkeletonRows, Spinner, toast, Toggle } from '@/components/ui';
 
-interface Settings { enabled: boolean; whatsapp: boolean; email: boolean; hour: number }
+interface Settings { enabled: boolean; whatsapp: boolean; email: boolean; hour: number; orders?: boolean }
 interface Payload {
   settings: Settings;
   hours: number[];
@@ -96,6 +96,11 @@ export function DailySummaryDialog({ open, onClose }: { open: boolean; onClose: 
             <p className="pb-2 text-xs text-muted">{t('reports.daily.hourHint', { tz: d.timezone })}</p>
           </div>
           <p className="text-xs text-muted">{t('reports.daily.language', { name: d.owner?.name ?? '' })}</p>
+
+          <section aria-labelledby="order-alerts-h" className="space-y-2 border-t border-line pt-4">
+            <h3 id="order-alerts-h" className="flex items-center gap-1.5 font-semibold"><MessageCircle className="h-4 w-4" aria-hidden="true" /> {t('reports.daily.ordersTitle')}</h3>
+            <Toggle checked={!!s.orders} onChange={(v) => setS({ ...s, orders: v })} label={t('reports.daily.ordersOn')} hint={d.owner?.phone ? t('reports.daily.ordersHint', { phone: d.owner.phone }) : t('reports.daily.noPhone')} />
+          </section>
 
           <section aria-labelledby="daily-preview" className="rounded-2xl bg-ink/5 p-3">
             <h3 id="daily-preview" className="text-xs font-semibold uppercase tracking-wide text-muted">{t('reports.daily.preview')}</h3>

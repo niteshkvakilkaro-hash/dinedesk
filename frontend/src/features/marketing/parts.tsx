@@ -40,11 +40,11 @@ export function useTrialNote() {
 }
 
 /** Section heading used across the marketing pages. */
-/** The dark stage at the top of the marketing pages (same light, grid and grain as the home hero). */
+/** The light stage at the top of the marketing pages (same soft orange light, grid and grain as the home hero). */
 export function PageStage({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <section className="px-2 pt-2 sm:px-4 sm:pt-4">
-      <div className={`mk-stage relative overflow-hidden rounded-[1.75rem] text-white sm:rounded-[2.25rem] ${className}`}>
+      <div className={`mk-stage relative overflow-hidden rounded-[1.75rem] text-ink sm:rounded-[2.25rem] ${className}`}>
         <div className="mk-aurora -left-24 -top-32 h-[24rem] w-[24rem] bg-[#c2410c]" aria-hidden="true" />
         <div className="mk-aurora right-[-8rem] top-0 h-[20rem] w-[20rem] bg-[#f2b544] [animation-delay:-6s]" aria-hidden="true" />
         <div className="mk-grid" aria-hidden="true" />
@@ -278,16 +278,14 @@ export function CtaBand() {
   const trial = useTrialNote();
   return (
     <section className="px-4 pb-20 sm:px-6">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-ink px-6 py-14 text-center text-paper sm:px-12 sm:py-20">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand/30 blur-3xl" aria-hidden="true" />
-        <div className="pointer-events-none absolute -bottom-28 -left-16 h-72 w-72 rounded-full bg-gold/20 blur-3xl" aria-hidden="true" />
-        <h2 className="relative mx-auto max-w-2xl text-3xl font-extrabold tracking-tight sm:text-5xl">{t('mk.cta.title')}</h2>
-        <p className="relative mx-auto mt-4 max-w-xl text-lg text-paper/75">{t('mk.cta.text')}</p>
-        <Link to="/signup" className="btn-brand relative mt-8 !px-8 text-base">
+      <div className="relative mx-auto max-w-6xl overflow-hidden mk-cta rounded-[2rem] px-6 py-14 text-center text-white sm:px-12 sm:py-20">
+                <h2 className="relative mx-auto max-w-2xl text-3xl font-extrabold tracking-tight sm:text-5xl">{t('mk.cta.title')}</h2>
+        <p className="relative mx-auto mt-4 max-w-xl text-lg text-white/85">{t('mk.cta.text')}</p>
+        <Link to="/signup" className="relative mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-8 text-base font-bold text-brand-strong shadow-lg shadow-black/15 transition-transform hover:-translate-y-0.5">
           {t('mk.cta.button')}
           <ArrowRight className="h-5 w-5" aria-hidden="true" />
         </Link>
-        {trial && <p className="relative mt-4 text-sm text-paper/60">{trial}</p>}
+        {trial && <p className="relative mt-4 text-sm font-medium text-white/90">{trial}</p>}
       </div>
     </section>
   );

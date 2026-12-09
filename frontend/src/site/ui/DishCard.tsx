@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { Heart } from 'lucide-react';
+import { useFavourites } from '../favourites';
 import { useLocalized } from '../data';
 import { FoodTypeMark } from '../components/bits';
 import { AddButton } from '../order/AddToCart';
@@ -42,7 +44,28 @@ function Tags({ item }: { item: MenuItem }) {
   );
 }
 
-/** Photo-first dish card for the home page's signature dishes. */
+/** Heart on a dish: saved in this browser, shown first under "Favourites" on the menu. */
+export function FavButton({ item, className = '' }: { item: MenuItem; className?: string }) {
+  const { t } = useTranslation();
+  const l = useLocalized();
+  const on = useFavourites((s) => s.ids.includes(item.id));
+  const toggle = useFavourites((s) => s.toggle);
+  return (
+    <button type="button" className={`s-fav ${on ? 'is-on' : ''} ${className}`} aria-pressed={on} onClick={() => toggle(item.id)} aria-label={on ? t('site.fav.remove', { name: l(item, 'name') ?? item.name }) : t('site.fav.add', { name: l(item, 'name') ?? item.name })}>
+      <Heart className="h-[18px] w-[18px]" aria-hidden="true" />
+    </button>
+  );
+}
+
+/** The dish's one badge on its photo: chef's special first, then bestseller. */
+function PhotoBadge({ item }: { item: MenuItem }) {
+  const { t } = useTranslation();
+  if (item.is_chefs_special) return <span className="s-photo-badge is-special">{t('site.chefsSpecial')}</span>;
+  if (item.is_bestseller) return <span className="s-photo-badge">{t('site.bestseller')}</span>;
+  return null;
+}
+
+/** Food-app dish card: photo inset with its badge and a heart, name, short line, price and a round add button. */
 export function DishCard({ item, index = 0 }: { item: MenuItem; index?: number }) {
   const { t } = useTranslation();
   const l = useLocalized();
@@ -51,21 +74,24 @@ export function DishCard({ item, index = 0 }: { item: MenuItem; index?: number }
   const name = l(item, 'name') ?? item.name;
   return (
     <div className="s-reveal s-zoom h-full" style={{ ['--i' as string]: index % 3 }}>
-      <article ref={tilt} className="s-card s-card-hover flex h-full flex-col overflow-hidden">
-        <DishImage item={item} className="aspect-[4/3] w-full !rounded-none" />
-        <div className="flex flex-1 flex-col gap-3 p-5">
-          <Tags item={item} />
-          <h3 className="s-h3 flex items-start gap-2">
-            <FoodTypeMark type={item.food_type} className="mt-1.5" />
-            <span>{name}</span>
+      <article ref={tilt} className="s-card s-card-hover s-dish flex h-full flex-col overflow-hidden">
+        <div className="s-dish-photo">
+          <DishImage item={item} className="aspect-[4/3] w-full" />
+          <PhotoBadge item={item} />
+          <FavButton item={item} className="s-dish-fav" />
+        </div>
+        <div className="flex flex-1 flex-col gap-1.5 px-4 pb-4 pt-3">
+          <h3 className="s-dish-title flex items-start gap-2">
+            <FoodTypeMark type={item.food_type} className="mt-1" />
+            <span className="line-clamp-2">{name}</span>
           </h3>
-          {l(item, 'description') && <p className="s-small s-muted line-clamp-2">{l(item, 'description')}</p>}
+          {l(item, 'description') && <p className="s-small s-muted line-clamp-1">{l(item, 'description')}</p>}
           <div className="mt-auto flex items-center justify-between gap-3 pt-2">
             <span className="flex items-center gap-2">
               <span className="s-price text-lg">{price(item)}</span>
               <Spice level={item.spice_level} />
             </span>
-            {item.is_available ? <AddButton item={item} /> : <span className="s-small s-muted">{t('site.unavailable')}</span>}
+            {item.is_available ? <AddButton item={item} round /> : <span className="s-small s-muted">{t('site.unavailable')}</span>}
           </div>
         </div>
       </article>
@@ -73,53 +99,35 @@ export function DishCard({ item, index = 0 }: { item: MenuItem; index?: number }
   );
 }
 
-/** Compact menu row: thumbnail, name, description, price and add button. */
-export function DishRow({ item, index = 0, compact = false }: { item: MenuItem; index?: number; compact?: boolean }) {
+/** Menu row, food-app style: name, price and description on the start side; the photo on the end side with "+ Add" over its lower edge and a heart. */
+export function DishRow({ item, index = 0 }: { item: MenuItem; index?: number }) {
   const { t } = useTranslation();
   const l = useLocalized();
   const price = useDishPrice();
   const name = l(item, 'name') ?? item.name;
-  if (compact) {
-    // Home page: one short row per dish, price and add button side by side.
-    return (
-      <li className={`s-reveal flex gap-3 py-4 md:gap-5 md:py-5 ${item.is_available ? '' : 'opacity-60'}`} style={{ ['--i' as string]: Math.min(index, 4) }}>
-        {/* Bigger photo on wider screens: the dish sells itself. */}
-        <DishImage item={item} sizes="(min-width: 768px) 128px, 88px" className="h-20 w-20 shrink-0 sm:h-[88px] sm:w-[88px] md:h-32 md:w-32" />
-        <div className="flex min-w-0 flex-1 flex-col gap-1 md:gap-1.5 md:py-1">
-          <h3 className="flex min-w-0 items-baseline gap-2 font-bold leading-snug md:text-lg">
-            <FoodTypeMark type={item.food_type} className="translate-y-0.5" />
-            <span className="truncate">{name}</span>
-          </h3>
-          {l(item, 'description') && <p className="s-small s-muted line-clamp-1 md:line-clamp-2">{l(item, 'description')}</p>}
-          <div className="mt-auto flex items-center justify-between gap-2">
-            <span className="s-price">{price(item)}</span>
-            {item.is_available ? <AddButton item={item} className="!px-3.5" /> : <span className="s-small font-semibold">{t('site.unavailable')}</span>}
-          </div>
-        </div>
-      </li>
-    );
-  }
-  // Full menu: name and price on the first line, the add button bottom-right (the thumb side on a phone).
   const hasTags = item.is_bestseller || item.is_chefs_special || !!item.diet_tags?.length || !!item.spice_level;
+  const add = item.is_available ? <AddButton item={item} className="s-row-add" /> : <span className="s-small font-semibold">{t('site.unavailable')}</span>;
   return (
-    <li className={`s-reveal flex gap-4 py-5 ${item.is_available ? '' : 'opacity-60'}`} style={{ ['--i' as string]: Math.min(index, 4) }}>
-      <DishImage item={item} sizes="112px" className="h-24 w-24 shrink-0 sm:h-28 sm:w-28" />
+    <li className={`s-reveal s-dish-row flex gap-4 py-5 ${item.is_available ? '' : 'opacity-60'}`} style={{ ['--i' as string]: Math.min(index, 4) }}>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <div className="flex items-baseline gap-2">
-          <FoodTypeMark type={item.food_type} className="translate-y-0.5" />
+        <div className="flex items-start gap-2">
+          <FoodTypeMark type={item.food_type} className="mt-1" />
           <h3 className="s-dish-name min-w-0 break-words">{name}</h3>
-          <span className="s-leader hidden sm:block" aria-hidden="true" />
-          <span className="s-price ms-auto sm:ms-0">{price(item)}</span>
         </div>
+        <span className="s-price">{price(item)}</span>
         {hasTags && (
           <div className="flex flex-wrap items-center gap-2">
             <Tags item={item} />
             <Spice level={item.spice_level} />
           </div>
         )}
-        {l(item, 'description') && <p className="s-small s-muted line-clamp-3 sm:line-clamp-none">{l(item, 'description')}</p>}
+        {l(item, 'description') && <p className="s-small s-muted line-clamp-2 sm:line-clamp-3">{l(item, 'description')}</p>}
         <Allergens item={item} />
-        <div className="mt-auto flex justify-end pt-1">{item.is_available ? <AddButton item={item} /> : <span className="s-small font-semibold">{t('site.unavailable')}</span>}</div>
+      </div>
+      <div className="s-row-photo relative shrink-0">
+        <DishImage item={item} sizes="128px" className="h-28 w-28 sm:h-32 sm:w-32" />
+        <FavButton item={item} className="s-row-fav" />
+        <div className="s-row-add-wrap">{add}</div>
       </div>
     </li>
   );

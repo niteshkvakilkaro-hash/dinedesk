@@ -133,7 +133,16 @@ class MarketingController extends Controller
             'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
             'is_active' => ['boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
+            'kind' => ['sometimes', Rule::in(Banner::KINDS)],
+            'menu_item_id' => ['nullable', 'integer', Rule::exists('menu_items', 'id')->where('tenant_id', $this->context->id())->whereNull('deleted_at')],
+            'delay_seconds' => ['sometimes', 'integer', 'min:0', 'max:120'],
+            'frequency' => ['sometimes', Rule::in(Banner::FREQUENCIES)],
+            'pages' => ['nullable', 'array'],
+            'pages.*' => [Rule::in(Banner::PAGES)],
         ]);
+        if (array_key_exists('pages', $data)) {
+            $data['pages'] = $data['pages'] ? array_values(array_unique($data['pages'])) : null;
+        }
         foreach (['title', 'title_hi', 'text', 'text_hi', 'cta_label'] as $k) {
             if (isset($data[$k])) {
                 $data[$k] = strip_tags($data[$k]);
@@ -148,8 +157,10 @@ class MarketingController extends Controller
     {
         $live = $b->is_active && (! $b->starts_at || $b->starts_at->isPast()) && (! $b->ends_at || $b->ends_at->isFuture());
 
-        return $b->only(['id', 'placement', 'title', 'title_hi', 'text', 'text_hi', 'cta_label', 'cta_link', 'coupon_code', 'is_active', 'sort_order']) + [
+        return $b->only(['id', 'placement', 'kind', 'title', 'title_hi', 'text', 'text_hi', 'cta_label', 'cta_link', 'coupon_code', 'menu_item_id', 'delay_seconds', 'frequency', 'pages', 'views', 'clicks', 'is_active', 'sort_order']) + [
             'starts_at' => $b->starts_at?->toIso8601String(), 'ends_at' => $b->ends_at?->toIso8601String(), 'live' => $live,
+            // Share of people who saw it and tapped its button.
+            'click_rate' => $b->views > 0 ? round($b->clicks * 100 / $b->views, 1) : null,
         ];
     }
 

@@ -94,6 +94,7 @@ class ReservationsController extends Controller
             'phone' => ['required', Phone::RULE],
             'email' => ['nullable', 'email:rfc', 'max:160'],
             'notes' => ['nullable', 'string', 'max:500'],
+            'occasion' => ['nullable', 'in:birthday,anniversary,date,family,business,other'],
             'source' => ['required', Rule::in(['phone', 'walk_in'])],
             'dining_table_id' => ['nullable', 'integer', Rule::exists('dining_tables', 'id')->where('tenant_id', $this->context->id())->whereNull('deleted_at')],
             'force' => ['boolean'],

@@ -21,6 +21,14 @@ return [
     'reservation' => [
         'title' => 'Table booking · :name',
         'body' => ':count guests · :date at :time · #:code',
+        'occasion' => [
+            'birthday' => 'Birthday',
+            'anniversary' => 'Anniversary',
+            'date' => 'Date night',
+            'family' => 'Family',
+            'business' => 'Business',
+            'other' => 'Special occasion',
+        ],
     ],
     // Hotels: a room booking or an event (banquet) enquiry from the website.
     'hotel' => [
@@ -28,6 +36,20 @@ return [
         'room_body' => ':check_in → :check_out · #:code',
         'event_title' => 'Event enquiry · :name',
         'event_body' => ':type · :date',
+        'request_title' => 'Room :room · :what',
+        'requests' => [
+            'housekeeping' => 'Room cleaning',
+            'towels' => 'Fresh towels',
+            'water' => 'Drinking water',
+            'toiletries' => 'Toiletries',
+            'laundry' => 'Laundry pickup',
+            'maintenance' => 'Something to fix',
+            'pillow' => 'Extra pillow',
+            'blanket' => 'Extra blanket',
+            'wakeup' => 'Wake-up call',
+            'checkout' => 'Ready to check out',
+            'other' => 'Other request',
+        ],
         'event_types' => [
             'wedding' => 'Wedding',
             'birthday' => 'Birthday',

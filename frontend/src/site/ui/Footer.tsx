@@ -9,6 +9,7 @@ import { ReduceMotionToggle, SiteLanguageToggle } from '../components/bits';
 import { useNavItems, type NavKey } from '../components/nav';
 import type { SiteData } from '../types';
 import { Brand } from './Header';
+import { FooterNewsletter } from './Luxe';
 import { useTodayHours } from './primitives';
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
@@ -31,6 +32,9 @@ export function Footer({ site }: { site: SiteData }) {
 
   return (
     <footer className="s-alt mt-auto border-t border-t-line">
+      <div className="s-wrap pt-10">
+        <FooterNewsletter site={site} />
+      </div>
       <div className="s-wrap s-grid gap-y-8 py-12">
         <div className="col-span-4 md:col-span-5">
           <Brand site={site} />

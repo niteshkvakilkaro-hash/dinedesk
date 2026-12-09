@@ -15,6 +15,14 @@ return [
     'reservation' => [
         'title' => 'ಟೇಬಲ್ ಬುಕಿಂಗ್ · :name',
         'body' => ':count ಅತಿಥಿಗಳು · :date, :time · #:code',
+        'occasion' => [
+            'birthday' => 'ಹುಟ್ಟುಹಬ್ಬ',
+            'anniversary' => 'ವಾರ್ಷಿಕೋತ್ಸವ',
+            'date' => 'ಡೇಟ್',
+            'family' => 'ಕುಟುಂಬ',
+            'business' => 'ವ್ಯಾಪಾರ',
+            'other' => 'ವಿಶೇಷ ಸಂದರ್ಭ',
+        ],
     ],
     // Hotels: a room booking or an event (banquet) enquiry from the website.
     'hotel' => [
@@ -22,6 +30,20 @@ return [
         'room_body' => ':check_in → :check_out · #:code',
         'event_title' => 'ಕಾರ್ಯಕ್ರಮದ ವಿಚಾರಣೆ · :name',
         'event_body' => ':type · :date',
+        'request_title' => 'ಕೊಠಡಿ :room · :what',
+        'requests' => [
+            'housekeeping' => 'ಕೊಠಡಿ ಸ್ವಚ್ಛತೆ',
+            'towels' => 'ಹೊಸ ಟವೆಲ್‌ಗಳು',
+            'water' => 'ಕುಡಿಯುವ ನೀರು',
+            'toiletries' => 'ಟಾಯ್ಲೆಟ್ರೀಸ್',
+            'laundry' => 'ಲಾಂಡ್ರಿ ಪಿಕಪ್',
+            'maintenance' => 'ಏನೋ ಸರಿಪಡಿಸಬೇಕು',
+            'pillow' => 'ಹೆಚ್ಚುವರಿ ದಿಂಬು',
+            'blanket' => 'ಹೆಚ್ಚುವರಿ ಕಂಬಳಿ',
+            'wakeup' => 'ವೇಕ್-ಅಪ್ ಕರೆ',
+            'checkout' => 'ಚೆಕ್-ಔಟ್‌ಗೆ ಸಿದ್ಧ',
+            'other' => 'ಇತರ ವಿನಂತಿ',
+        ],
         'event_types' => [
             'wedding' => 'ಮದುವೆ',
             'birthday' => 'ಹುಟ್ಟುಹಬ್ಬ',

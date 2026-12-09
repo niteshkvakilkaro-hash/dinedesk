@@ -85,8 +85,11 @@ export function useParallax<T extends HTMLElement>(factor = 0.3) {
   return ref;
 }
 
-/** Desktop card tilt toward the pointer (at most `max` degrees). Writes --rx / --ry used by .s-card-hover. */
-export function useTilt<T extends HTMLElement>(max = 6) {
+/**
+ * Desktop card tilt toward the pointer (at most `max` degrees). Writes --rx / --ry used by
+ * .s-card-hover, and --gx / --gy: where the light glare sits on the card.
+ */
+export function useTilt<T extends HTMLElement>(max = 8) {
   const ref = useRef<T>(null);
   const desktop = useDesktopPointer();
   const reduce = useReduceMotion();
@@ -103,6 +106,8 @@ export function useTilt<T extends HTMLElement>(max = 6) {
         const y = (e.clientY - r.top) / r.height - 0.5;
         el.style.setProperty('--rx', `${(-y * max).toFixed(2)}deg`);
         el.style.setProperty('--ry', `${(x * max).toFixed(2)}deg`);
+        el.style.setProperty('--gx', `${((x + 0.5) * 100).toFixed(1)}%`);
+        el.style.setProperty('--gy', `${((y + 0.5) * 100).toFixed(1)}%`);
       });
     };
     const leave = () => {
@@ -120,4 +125,41 @@ export function useTilt<T extends HTMLElement>(max = 6) {
     };
   }, [desktop, reduce, max]);
   return ref;
+}
+
+/**
+ * Depth in the hero on a computer: as the pointer moves, the photo drifts one way and the
+ * headline the other (--px / --py from -0.5 to 0.5 on the hero section, used in site.css).
+ */
+export function useHeroDepth(root: RefObject<HTMLElement | null>) {
+  const desktop = useDesktopPointer();
+  const reduce = useReduceMotion();
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const host = root.current;
+    const hero = host?.querySelector<HTMLElement>('section[aria-labelledby="hero-title"]');
+    if (!hero || !desktop || reduce) return;
+    let frame = 0;
+    const move = (e: PointerEvent) => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const r = hero.getBoundingClientRect();
+        hero.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+        hero.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+      });
+    };
+    const leave = () => {
+      hero.style.removeProperty('--px');
+      hero.style.removeProperty('--py');
+    };
+    hero.addEventListener('pointermove', move);
+    hero.addEventListener('pointerleave', leave);
+    return () => {
+      cancelAnimationFrame(frame);
+      hero.removeEventListener('pointermove', move);
+      hero.removeEventListener('pointerleave', leave);
+      leave();
+    };
+  }, [root, desktop, reduce, pathname]);
 }

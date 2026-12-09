@@ -12,7 +12,7 @@ namespace App\Modules\Website\Support;
 final class Themes
 {
     public const CATALOGUE = [
-        'haveli' => ['primary' => '#641E16', 'accent' => '#C9A45C', 'background' => '#FFF8E9', 'text' => '#2B2118', 'accent_role' => 'fill'],
+        'haveli' => ['primary' => '#481C25', 'accent' => '#C6A15B', 'background' => '#F6F0E6', 'text' => '#171717', 'accent_role' => 'fill'],
         'ember' => ['primary' => '#E8692C', 'accent' => '#F0A35E', 'background' => '#0C0A09', 'text' => '#F3EEE8', 'accent_role' => 'ink'],
         'bistro' => ['primary' => '#B5532D', 'accent' => '#5B6B3A', 'background' => '#F6F3EE', 'text' => '#1E1D1B', 'accent_role' => 'ink'],
         'kulhad' => ['primary' => '#9C4524', 'accent' => '#C58646', 'background' => '#F4EDE4', 'text' => '#2E1A10', 'accent_role' => 'fill'],

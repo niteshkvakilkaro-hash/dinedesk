@@ -14,7 +14,8 @@ import { EXTRA_PAGES } from './seoHead';
 import { PREVIEW } from './preview';
 import { SkinContext } from './order/skin';
 import { Cart } from './order/Cart';
-import { PhotoCredits, WhatsAppButton } from './order/extras';
+import { PhotoCredits } from './order/extras';
+import { Engage } from './ui/Engage';
 import CheckoutPage from './order/CheckoutPage';
 import { ReservationLookupPage, ReservePage } from './ui/ReservePage';
 import { OffersPage, UnsubscribePage } from './ui/Growth';
@@ -180,7 +181,7 @@ function SiteLayout({ site, module, themeColor }: { site: SiteData; module: Them
       </Shell>
       <PhotoCredits site={site} />
       <Cart />
-      <WhatsAppButton site={site} />
+      <Engage site={site} />
     </SkinContext.Provider>
   );
 }

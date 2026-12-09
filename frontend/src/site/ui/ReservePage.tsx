@@ -5,7 +5,7 @@ import { CalendarCheck, Clock, Loader2, Minus, Plus, Users } from 'lucide-react'
 import { api, ApiError } from '@/lib/api';
 import { formatTime, isIndianMobile } from '@/lib/format';
 import type { SiteData } from '../types';
-import { formatDay, nextDates, rememberBooking, rememberedBookings, useAvailability, type GuestReservation } from '../reservations';
+import { formatDay, nextDates, rememberBooking, rememberedBookings, useAvailability, OCCASIONS, type GuestReservation, type Occasion } from '../reservations';
 import { PageHeader } from './pages';
 import { Reserve } from './sections';
 import { siteHost } from '@/lib/host';
@@ -85,6 +85,7 @@ export function ReservePage({ site }: { site: SiteData }) {
   const [time, setTime] = useState('');
   const [contact, setContact] = useState(savedContact);
   const [notes, setNotes] = useState('');
+  const [occasion, setOccasion] = useState<Occasion | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
   const [sending, setSending] = useState(false);
@@ -134,7 +135,7 @@ export function ReservePage({ site }: { site: SiteData }) {
     if (Object.keys(errs).length) return;
     setSending(true);
     try {
-      const res = await api.post<GuestReservation>('/site/reservations', { date, time, party_size: party, name: contact.name, phone: contact.phone, email: contact.email || null, notes: notes || null });
+      const res = await api.post<GuestReservation>('/site/reservations', { date, time, party_size: party, name: contact.name, phone: contact.phone, email: contact.email || null, notes: notes || null, occasion });
       try {
         localStorage.setItem(CONTACT_KEY, JSON.stringify({ ...JSON.parse(localStorage.getItem(CONTACT_KEY) ?? '{}'), ...contact }));
       } catch {
@@ -271,6 +272,18 @@ export function ReservePage({ site }: { site: SiteData }) {
             {input('name', t('order.name'), { autoComplete: 'name' })}
             {input('phone', t('order.phone'), { type: 'tel', inputMode: 'tel', autoComplete: 'tel' })}
             {input('email', t('order.email'), { type: 'email', autoComplete: 'email' }, true)}
+            <fieldset>
+              <legend className="text-sm font-bold">
+                {t('site.res.occasion')} <span className="s-muted font-normal">({t('order.optional')})</span>
+              </legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {OCCASIONS.map((o) => (
+                  <button key={o} type="button" className="s-chip" aria-pressed={occasion === o} onClick={() => setOccasion(occasion === o ? null : o)}>
+                    {t(`site.res.occasions.${o}`)}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
             <label className="block">
               <span className="text-sm font-bold">
                 {t('site.res.notes')} <span className="s-muted font-normal">({t('order.optional')})</span>

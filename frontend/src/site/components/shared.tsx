@@ -8,6 +8,7 @@ import { mapHref, telHref, useLocalized, whatsappHref } from '../data';
 import { DIETS, type Diet, type GalleryItem, type MenuCategory, type SectionKey, type SiteData } from '../types';
 import type { OpenStatus } from '@/lib/openStatus';
 import { SiteImg } from './bits';
+import { useFavourites } from '../favourites';
 
 /** Home sections in the owner's order, minus hidden ones and ones with nothing to show. */
 export function useHomeSections(site: SiteData): SectionKey[] {
@@ -95,11 +96,14 @@ export function ContactList({ site, className = '', itemClassName = '', iconClas
 }
 
 /** Search + veg-only filter for menu pages (searches English, Hindi and the visitor's language). */
-export function useMenuFilter(menu: MenuCategory[] | undefined) {
+export function useMenuFilter(menu: MenuCategory[] | undefined, initialSearch = '') {
   const { i18n } = useTranslation();
   const lang = languageCode(i18n.language);
   const [vegOnly, setVegOnly] = useState(false);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch);
+  // Only the dishes this guest hearted (saved in this browser).
+  const [favOnly, setFavOnly] = useState(false);
+  const favs = useFavourites((s) => s.ids);
   // Dishes must carry every chosen diet label and none of the allergens to avoid.
   const [diets, setDiets] = useState<Diet[]>([]);
   const [avoid, setAvoid] = useState<string[]>([]);
@@ -114,17 +118,18 @@ export function useMenuFilter(menu: MenuCategory[] | undefined) {
     const fits = (i: MenuCategory['items'][number]) =>
       diets.every((d) => i.diet_tags?.includes(d)) && !avoid.some((a) => i.allergens?.includes(a));
     return (menu ?? [])
-      .map((c) => ({ ...c, items: c.items.filter((i) => (!vegOnly || i.food_type === 'veg') && fits(i) && matches(i)) }))
+      .map((c) => ({ ...c, items: c.items.filter((i) => (!vegOnly || i.food_type === 'veg') && (!favOnly || favs.includes(i.id)) && fits(i) && matches(i)) }))
       .filter((c) => c.items.length > 0);
-  }, [menu, vegOnly, search, diets, avoid, lang]);
+  }, [menu, vegOnly, favOnly, favs, search, diets, avoid, lang]);
   const hasDemo = (menu ?? []).some((c) => c.is_demo || c.items.some((i) => i.is_demo));
   const filterCount = diets.length + avoid.length;
   const clearFilters = () => {
     setDiets([]);
     setAvoid([]);
     setVegOnly(false);
+    setFavOnly(false);
   };
-  return { categories, vegOnly, setVegOnly, search, setSearch, hasDemo, diets, setDiets, avoid, setAvoid, availableDiets, availableAllergens, filterCount, clearFilters };
+  return { categories, vegOnly, setVegOnly, favOnly, setFavOnly, hasFavs: favs.length > 0, search, setSearch, hasDemo, diets, setDiets, avoid, setAvoid, availableDiets, availableAllergens, filterCount, clearFilters };
 }
 
 /** Menu search box; each theme passes its own input classes. */

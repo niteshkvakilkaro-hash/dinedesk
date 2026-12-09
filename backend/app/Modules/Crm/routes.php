@@ -11,7 +11,9 @@ Route::middleware(['tenant.host'])->prefix('site')->group(function () {
     Route::post('loyalty/code', [PublicGrowthController::class, 'loyaltyCode'])->middleware('throttle:loyalty-code');
     Route::post('loyalty/verify', [PublicGrowthController::class, 'loyaltyVerify'])->middleware('throttle:booking-lookup');
     Route::get('offers', [PublicGrowthController::class, 'offers'])->middleware('throttle:api');
+    Route::post('subscribe', [PublicGrowthController::class, 'subscribe'])->middleware('throttle:booking-lookup');
     Route::post('unsubscribe', [PublicGrowthController::class, 'unsubscribe'])->middleware('throttle:booking-lookup');
+    Route::post('banners/{id}/event', [PublicGrowthController::class, 'bannerEvent'])->whereNumber('id')->middleware('throttle:api');
 });
 
 // Dashboard → Customers and Feedback

@@ -12,6 +12,9 @@ class Reservation extends Model
 {
     use BelongsToTenant;
 
+    /** What a table can be booked for (shown to the staff with the booking). */
+    public const OCCASIONS = ['birthday', 'anniversary', 'date', 'family', 'business', 'other'];
+
     public const STATUSES = ['pending', 'confirmed', 'seated', 'completed', 'rejected', 'cancelled', 'no_show'];
 
     /** Bookings that hold a place (count against slot capacity and their table). */
@@ -21,7 +24,7 @@ class Reservation extends Model
 
     protected $fillable = [
         'tenant_id', 'code', 'customer_id', 'name', 'phone', 'email', 'party_size', 'date', 'time', 'starts_at', 'ends_at',
-        'dining_table_id', 'status', 'source', 'notes', 'staff_note', 'cancelled_by', 'decided_at', 'decided_by', 'reminder_sent_at', 'locale',
+        'dining_table_id', 'occasion', 'status', 'source', 'notes', 'staff_note', 'cancelled_by', 'decided_at', 'decided_by', 'reminder_sent_at', 'locale',
     ];
 
     protected function casts(): array

@@ -4,6 +4,10 @@ import { api } from '@/lib/api';
 
 export type ReservationStatus = 'pending' | 'confirmed' | 'seated' | 'completed' | 'rejected' | 'cancelled' | 'no_show';
 
+/** What a table can be booked for (same list as Reservation::OCCASIONS). */
+export const OCCASIONS = ['birthday', 'anniversary', 'date', 'family', 'business', 'other'] as const;
+export type Occasion = (typeof OCCASIONS)[number];
+
 export interface GuestReservation {
   code: string;
   name: string;
@@ -13,6 +17,7 @@ export interface GuestReservation {
   starts_at: string;
   status: ReservationStatus;
   notes: string | null;
+  occasion?: Occasion | null;
   cancellable: boolean;
 }
 

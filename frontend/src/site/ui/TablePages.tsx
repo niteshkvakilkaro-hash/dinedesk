@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { BellRing, CheckCircle2, Loader2, LogOut, ReceiptText, ShoppingBag, UtensilsCrossed } from 'lucide-react';
+import { BellRing, CheckCircle2, GlassWater, IndianRupee, Loader2, LogOut, MessageCircle, QrCode, ReceiptText, ShoppingBag, Smartphone, Utensils, UtensilsCrossed } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '@/lib/api';
+import { isPhone, upiLink, useQrCode } from '@/lib/upi';
 import { cartCount, cartEstimate, useCart } from '../cart';
 import { telHref, useLocalized } from '../data';
 import { FoodTypeMark } from '../components/bits';
 import { useMoney } from '../ordering';
-import { useActiveTable, useTable, useTableView, type TableView } from '../table';
+import { useActiveTable, useTable, useTableView, type TableRequestType, type TableView, billText } from '../table';
 import type { SiteData } from '../types';
 import { PageHeader } from './pages';
 
@@ -58,15 +59,15 @@ export function TableLanding({ site }: { site: SiteData }) {
 function useTableRequest(token: string) {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const [busy, setBusy] = useState<'waiter' | 'bill' | null>(null);
+  const [busy, setBusy] = useState<TableRequestType | null>(null);
   const [message, setMessage] = useState('');
-  const send = async (type: 'waiter' | 'bill') => {
+  const send = async (type: TableRequestType) => {
     setBusy(type);
     setMessage('');
     try {
       const res = await api.post<TableView>(`/site/tables/${token}/requests`, { type });
       qc.setQueryData(['site', 'table', token], res.data);
-      setMessage(type === 'bill' ? t('site.table.billAsked') : t('site.table.waiterAsked'));
+      setMessage(type === 'bill' ? t('site.table.billAsked') : type === 'paid' ? t('site.table.paidSent') : type === 'water' || type === 'cutlery' ? t('site.table.onTheWay', { what: t(`site.table.${type}`) }) : t('site.table.waiterAsked'));
     } catch (e) {
       setMessage((e as ApiError).message);
     } finally {
@@ -181,11 +182,35 @@ export function TablePage({ site }: { site: SiteData }) {
                 {req.busy === 'bill' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ReceiptText className="h-4 w-4" aria-hidden="true" />}
                 {session?.bill_requested ? t('site.table.billComing') : t('site.table.requestBill')}
               </button>
+              <div className="grid grid-cols-2 gap-2">
+                {(['water', 'cutlery'] as const).map((k) => (
+                  <button key={k} type="button" className="s-btn s-btn-secondary" disabled={!!req.busy} onClick={() => void req.send(k)} aria-pressed={open.includes(k)}>
+                    {req.busy === k ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : open.includes(k) ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : k === 'water' ? <GlassWater className="h-4 w-4" aria-hidden="true" /> : <Utensils className="h-4 w-4" aria-hidden="true" />}
+                    {t(`site.table.${k}`)}
+                  </button>
+                ))}
+              </div>
             </div>
+            {!!session?.orders.length && (
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(billText(view.data!, { name: site.name, heading: t('site.table.title', { label: table.label }), total: t('site.table.billSoFar'), due: t('site.table.due'), money, dish: (i) => l(i, 'name') ?? i.name }))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="s-small inline-flex min-h-10 items-center gap-2 font-semibold underline"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                {t('site.table.shareBill')}
+                <span className="sr-only"> ({t('common.opensInNewTab')})</span>
+              </a>
+            )}
             <p className="s-small min-h-5 font-semibold" role="status">
               {req.message}
             </p>
-            <p className="s-small s-muted">{t('site.table.payNote')}</p>
+            {session && Number(session.totals.due) > 0 && site.ordering.upi ? (
+              <TableUpi site={site} label={table.label} due={session.totals.due} paidSent={open.includes('paid')} busy={req.busy === 'paid'} onPaid={() => void req.send('paid')} />
+            ) : (
+              <p className="s-small s-muted">{t('site.table.payNote')}</p>
+            )}
             <button
               type="button"
               className="s-small inline-flex min-h-10 items-center gap-2 font-semibold underline"
@@ -201,6 +226,60 @@ export function TablePage({ site }: { site: SiteData }) {
         </aside>
       </div>
     </>
+  );
+}
+
+/**
+ * Pay the table's bill from the phone: open a UPI app with the amount filled in (or scan the
+ * QR), then tap "I've paid" so the staff check the payment and close the table.
+ */
+function TableUpi({ site, label, due, paidSent, busy, onPaid }: { site: SiteData; label: string; due: string; paidSent: boolean; busy: boolean; onPaid: () => void }) {
+  const { t } = useTranslation();
+  const money = useMoney();
+  const [show, setShow] = useState(false);
+  const upi = site.ordering.upi!;
+  const link = upiLink({ vpa: upi.vpa, payee: upi.payee, amount: due, note: `${site.name} ${label}` });
+  const qr = useQrCode(show ? link : null, 220);
+  const phone = isPhone();
+  return (
+    <div className="s-table-pay space-y-3 rounded-[var(--t-radius-card)] border border-t-line p-4">
+      <p className="flex items-center gap-2 font-bold">
+        <IndianRupee className="h-4 w-4" aria-hidden="true" />
+        {t('site.table.payTitle', { amount: money(Number(due)) })}
+      </p>
+      {paidSent ? (
+        <p className="flex items-center gap-2 text-sm font-semibold text-[#1f8a4c]" role="status">
+          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+          {t('site.table.paidWaiting')}
+        </p>
+      ) : (
+        <>
+          <div className="grid gap-2">
+            {phone && (
+              <a href={link} className="s-btn s-btn-primary">
+                <Smartphone className="h-4 w-4" aria-hidden="true" />
+                {t('site.table.payApp')}
+              </a>
+            )}
+            <button type="button" className="s-btn s-btn-secondary" onClick={() => setShow((v) => !v)} aria-expanded={show}>
+              <QrCode className="h-4 w-4" aria-hidden="true" />
+              {show ? t('site.table.hideQr') : t('site.table.showQr')}
+            </button>
+          </div>
+          {show && (
+            <div className="text-center">
+              {qr ? <img src={qr} alt={t('order.upi.qrAlt', { amount: money(Number(due)) })} width={220} height={220} className="s-qr-pop mx-auto rounded-xl bg-white p-1" /> : <div className="mx-auto h-[220px] w-[220px] animate-pulse rounded-xl bg-t-line" />}
+              <p className="s-small s-muted mt-2 break-all">{upi.vpa}</p>
+            </div>
+          )}
+          <button type="button" className="s-btn s-btn-secondary w-full" disabled={busy} onClick={onPaid}>
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
+            {t('site.table.iPaid')}
+          </button>
+          <p className="s-small s-muted">{t('site.table.payUpiNote')}</p>
+        </>
+      )}
+    </div>
   );
 }
 

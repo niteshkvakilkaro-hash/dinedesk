@@ -96,6 +96,7 @@ class Bookings
                 'status' => $website && ! $s['auto_confirm'] ? 'pending' : 'confirmed',
                 'source' => $source,
                 'notes' => isset($data['notes']) ? strip_tags($data['notes']) : null,
+                'occasion' => $data['occasion'] ?? null,
                 'decided_at' => $website && ! $s['auto_confirm'] ? null : now(),
                 'decided_by' => $by?->id,
                 'locale' => Locale::guest($locale),

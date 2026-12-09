@@ -3,6 +3,7 @@
 namespace App\Modules\Notify\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Notify\Services\NotificationFeed;
 use App\Modules\Tenancy\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -37,6 +38,20 @@ class InAppAlertController extends Controller
     public function read(Request $request, string $id): JsonResponse
     {
         $this->unread($request)->whereKey($id)->update(['read_at' => now()]);
+
+        return $this->ok(null);
+    }
+
+    /** The bell: latest staff alerts (orders, bookings, hotel) and how many are unread. */
+    public function feed(Request $request, NotificationFeed $feed): JsonResponse
+    {
+        return $this->ok($feed->latest($request->user(), $this->context->id()));
+    }
+
+    /** The bell was opened: everything in it counts as seen. */
+    public function readAll(Request $request, NotificationFeed $feed): JsonResponse
+    {
+        $feed->query($request->user(), $this->context->id())->whereNull('read_at')->update(['read_at' => now()]);
 
         return $this->ok(null);
     }

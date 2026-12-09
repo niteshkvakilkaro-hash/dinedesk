@@ -7,10 +7,14 @@ import { api, ApiError } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 import { useFeature } from '@/hooks/useSession';
 import { AutomationsTab } from './AutomationsTab';
+import { useAdminMenu } from '@/features/menu/api';
 import { Alert, Badge, Dialog, EmptyState, Field, SkeletonRows, Spinner, toast, Toggle } from '@/components/ui';
 
 interface Coupon { id: number; code: string; description: string | null; type: 'flat' | 'percent'; value: string; max_discount: string | null; min_order: string; starts_at: string | null; ends_at: string | null; usage_limit: number | null; per_customer_limit: number | null; used_count: number; online: boolean; pos: boolean; is_public: boolean; is_active: boolean; discount_given?: string }
-interface Banner { id: number; placement: 'bar' | 'popup' | 'offer'; title: string; title_hi: string | null; text: string | null; text_hi: string | null; cta_label: string | null; cta_link: string | null; coupon_code: string | null; starts_at: string | null; ends_at: string | null; is_active: boolean; live: boolean }
+type PopupKind = 'offer' | 'welcome' | 'cart';
+type PopupFrequency = 'session' | 'daily' | 'weekly' | 'once';
+const POPUP_PAGES = ['home', 'menu', 'offers', 'reserve', 'rooms'] as const;
+interface Banner { id: number; placement: 'bar' | 'popup' | 'offer'; kind: PopupKind; menu_item_id: number | null; delay_seconds: number; frequency: PopupFrequency; pages: string[] | null; views: number; clicks: number; click_rate: number | null; title: string; title_hi: string | null; text: string | null; text_hi: string | null; cta_label: string | null; cta_link: string | null; coupon_code: string | null; starts_at: string | null; ends_at: string | null; is_active: boolean; live: boolean }
 interface GiftCardRow { id: number; code: string; initial_value: string; balance: string; issued_to: string | null; phone: string | null; status: 'active' | 'void'; expires_on: string | null; created_at: string }
 interface LoyaltySettings { enabled: boolean; earn_per_100: number; point_value: number; min_redeem: number; max_redeem_percent: number }
 
@@ -219,18 +223,20 @@ function BannersTab() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['banners'], queryFn: async () => (await api.get<Banner[]>('/tenant/marketing/banners')).data });
-  const blank = { placement: 'bar' as Banner['placement'], title: '', title_hi: '', text: '', text_hi: '', cta_label: '', cta_link: '', coupon_code: '', starts_at: '', ends_at: '', is_active: true };
+  const blank = { placement: 'bar' as Banner['placement'], kind: 'offer' as PopupKind, menu_item_id: '', delay_seconds: 4, frequency: 'session' as PopupFrequency, pages: [] as string[], title: '', title_hi: '', text: '', text_hi: '', cta_label: '', cta_link: '', coupon_code: '', starts_at: '', ends_at: '', is_active: true };
   const [editing, setEditing] = useState<Banner | 'new' | null>(null);
+  const menu = useAdminMenu(!!editing);
+  const dishes = (menu.data?.categories ?? []).flatMap((c) => c.items).filter((i) => i.image);
   const [f, setF] = useState(blank);
   const [e, setE] = useState<Record<string, string>>({});
   useEffect(() => {
     if (!editing) return;
     setE({});
-    setF(editing === 'new' ? blank : { placement: editing.placement, title: editing.title, title_hi: editing.title_hi ?? '', text: editing.text ?? '', text_hi: editing.text_hi ?? '', cta_label: editing.cta_label ?? '', cta_link: editing.cta_link ?? '', coupon_code: editing.coupon_code ?? '', starts_at: toLocal(editing.starts_at), ends_at: toLocal(editing.ends_at), is_active: editing.is_active });
+    setF(editing === 'new' ? blank : { placement: editing.placement, kind: editing.kind ?? 'offer', menu_item_id: editing.menu_item_id ? String(editing.menu_item_id) : '', delay_seconds: editing.delay_seconds ?? 4, frequency: editing.frequency ?? 'session', pages: editing.pages ?? [], title: editing.title, title_hi: editing.title_hi ?? '', text: editing.text ?? '', text_hi: editing.text_hi ?? '', cta_label: editing.cta_label ?? '', cta_link: editing.cta_link ?? '', coupon_code: editing.coupon_code ?? '', starts_at: toLocal(editing.starts_at), ends_at: toLocal(editing.ends_at), is_active: editing.is_active });
   }, [editing]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = useMutation<unknown, ApiError>({
     mutationFn: () => {
-      const body = { ...f, title_hi: f.title_hi || null, text: f.text || null, text_hi: f.text_hi || null, cta_label: f.cta_label || null, cta_link: f.cta_link || null, coupon_code: f.coupon_code || null, starts_at: fromLocal(f.starts_at), ends_at: fromLocal(f.ends_at) };
+      const body = { ...f, title_hi: f.title_hi || null, text: f.text || null, text_hi: f.text_hi || null, cta_label: f.cta_label || null, cta_link: f.cta_link || null, coupon_code: f.coupon_code || null, starts_at: fromLocal(f.starts_at), ends_at: fromLocal(f.ends_at), menu_item_id: f.menu_item_id ? Number(f.menu_item_id) : null, pages: f.pages.length ? f.pages : null };
       return editing === 'new' ? api.post('/tenant/marketing/banners', body) : api.put(`/tenant/marketing/banners/${(editing as Banner).id}`, body);
     },
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['banners'] }); toast.success(t('common.saved')); setEditing(null); },
@@ -246,10 +252,16 @@ function BannersTab() {
           <li key={b.id} className="card p-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="flex flex-wrap gap-1.5"><Badge tone="confirmed">{t(`marketing.placements.${b.placement}`)}</Badge>{b.live ? <Badge tone="live">{t('marketing.live')}</Badge> : <Badge tone="unpaid">{t('marketing.notLive')}</Badge>}</div>
+                <div className="flex flex-wrap gap-1.5"><Badge tone="confirmed">{t(`marketing.placements.${b.placement}`)}</Badge>{b.placement === 'popup' && b.kind !== 'offer' && <Badge tone="pending">{t(`marketing.popup.kinds.${b.kind}`)}</Badge>}{b.live ? <Badge tone="live">{t('marketing.live')}</Badge> : <Badge tone="unpaid">{t('marketing.notLive')}</Badge>}</div>
                 <p className="mt-2 font-bold">{b.title}</p>
                 {b.text && <p className="text-sm text-muted">{b.text}</p>}
                 <p className="mt-1 text-xs text-muted">{[b.coupon_code, b.starts_at && fmtDate(b.starts_at), b.ends_at && `→ ${fmtDate(b.ends_at)}`].filter(Boolean).join(' · ')}</p>
+                {b.placement === 'popup' && (
+                  <p className="mt-2 text-xs font-semibold tabular-nums">
+                    {t('marketing.popup.stats', { views: b.views, clicks: b.clicks })}
+                    {b.click_rate !== null && <span className="text-success"> · {t('marketing.popup.rate', { rate: b.click_rate })}</span>}
+                  </p>
+                )}
               </div>
               <div className="flex gap-1">
                 <button type="button" className="btn-ghost !min-h-9 !px-2" onClick={() => setEditing(b)} aria-label={t('common.edit')}><Pencil className="h-4 w-4" aria-hidden="true" /></button>
@@ -265,6 +277,23 @@ function BannersTab() {
             <div className="flex flex-wrap gap-2">{(['bar', 'popup', 'offer'] as const).map((p) => <button key={p} type="button" aria-pressed={f.placement === p} onClick={() => setF({ ...f, placement: p })} className={`rounded-full border px-4 py-2 text-sm font-semibold ${f.placement === p ? 'border-ink bg-ink text-paper' : 'border-line'}`}>{t(`marketing.placements.${p}`)}</button>)}</div>
             <p className="mt-1 text-sm text-muted">{t(`marketing.placementHint.${f.placement}`)}</p>
           </fieldset>
+          {f.placement === 'popup' && (
+            <div className="space-y-4 rounded-2xl border border-line p-4">
+              <fieldset><legend className="field-label">{t('marketing.popup.kind')}</legend>
+                <div className="flex flex-wrap gap-2">{(['offer', 'welcome', 'cart'] as const).map((k) => <button key={k} type="button" aria-pressed={f.kind === k} onClick={() => setF({ ...f, kind: k })} className={`rounded-full border px-4 py-2 text-sm font-semibold ${f.kind === k ? 'border-ink bg-ink text-paper' : 'border-line'}`}>{t(`marketing.popup.kinds.${k}`)}</button>)}</div>
+                <p className="mt-1 text-sm text-muted">{t(`marketing.popup.kindHint.${f.kind}`)}</p>
+              </fieldset>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <Field label={t('marketing.popup.photo')} optional error={e.menu_item_id}>{(a) => <select {...a} className="field-input" value={f.menu_item_id} onChange={(x) => setF({ ...f, menu_item_id: x.target.value })}><option value="">{t('marketing.popup.noPhoto')}</option>{dishes.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>}</Field>
+                <Field label={t('marketing.popup.delay')} error={e.delay_seconds}>{(a) => <input {...a} type="number" min={0} max={120} className="field-input" value={f.delay_seconds} onChange={(x) => setF({ ...f, delay_seconds: Number(x.target.value) })} />}</Field>
+                <Field label={t('marketing.popup.frequency')}>{(a) => <select {...a} className="field-input" value={f.frequency} onChange={(x) => setF({ ...f, frequency: x.target.value as PopupFrequency })}>{(['session', 'daily', 'weekly', 'once'] as const).map((q) => <option key={q} value={q}>{t(`marketing.popup.frequencies.${q}`)}</option>)}</select>}</Field>
+              </div>
+              <fieldset><legend className="field-label">{t('marketing.popup.pages')}</legend>
+                <div className="flex flex-wrap gap-2">{POPUP_PAGES.map((pg) => { const on = f.pages.includes(pg); return <button key={pg} type="button" aria-pressed={on} onClick={() => setF({ ...f, pages: on ? f.pages.filter((x) => x !== pg) : [...f.pages, pg] })} className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold ${on ? 'border-ink bg-ink text-paper' : 'border-line'}`}>{t(`marketing.popup.pageNames.${pg}`)}</button>; })}</div>
+                <p className="mt-1 text-sm text-muted">{f.pages.length ? t('marketing.popup.pagesSome') : t('marketing.popup.pagesAll')}</p>
+              </fieldset>
+            </div>
+          )}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label={t('marketing.bannerTitle')} error={e.title}>{(a) => <input {...a} className="field-input" maxLength={120} value={f.title} onChange={(x) => setF({ ...f, title: x.target.value })} />}</Field>
             <Field label={`${t('marketing.bannerTitle')} (हिन्दी)`} optional>{(a) => <input {...a} className="field-input" maxLength={120} value={f.title_hi} onChange={(x) => setF({ ...f, title_hi: x.target.value })} />}</Field>

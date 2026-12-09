@@ -30,7 +30,8 @@ class NewReservationForStaff extends Notification
 
         return [
             'title' => $t('reservation.title', ['name' => $r->name]),
-            'body' => $t('reservation.body', ['count' => $r->party_size, 'date' => $t->date($r->date->format('Y-m-d')), 'time' => $r->time, 'code' => $r->code]),
+            'body' => $t('reservation.body', ['count' => $r->party_size, 'date' => $t->date($r->date->format('Y-m-d')), 'time' => $r->time, 'code' => $r->code])
+                .($r->occasion ? ' · '.$t("reservation.occasion.{$r->occasion}") : ''),
             'url' => '/dashboard/reservations',
             'tag' => "reservation-{$r->id}",
         ];

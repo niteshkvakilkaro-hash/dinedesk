@@ -15,6 +15,14 @@ return [
     'reservation' => [
         'title' => 'టేబుల్ బుకింగ్ · :name',
         'body' => ':count మంది అతిథులు · :date, :time · #:code',
+        'occasion' => [
+            'birthday' => 'పుట్టినరోజు',
+            'anniversary' => 'వార్షికోత్సవం',
+            'date' => 'డేట్',
+            'family' => 'కుటుంబం',
+            'business' => 'వ్యాపారం',
+            'other' => 'ప్రత్యేక సందర్భం',
+        ],
     ],
     // Hotels: a room booking or an event (banquet) enquiry from the website.
     'hotel' => [
@@ -22,6 +30,20 @@ return [
         'room_body' => ':check_in → :check_out · #:code',
         'event_title' => 'ఈవెంట్ విచారణ · :name',
         'event_body' => ':type · :date',
+        'request_title' => 'గది :room · :what',
+        'requests' => [
+            'housekeeping' => 'గది శుభ్రం',
+            'towels' => 'కొత్త టవల్స్',
+            'water' => 'తాగునీరు',
+            'toiletries' => 'టాయిలెట్రీస్',
+            'laundry' => 'లాండ్రీ పికప్',
+            'maintenance' => 'ఏదో సరిచేయాలి',
+            'pillow' => 'అదనపు దిండు',
+            'blanket' => 'అదనపు దుప్పటి',
+            'wakeup' => 'వేక్-అప్ కాల్',
+            'checkout' => 'చెక్-అవుట్‌కు సిద్ధం',
+            'other' => 'ఇతర అభ్యర్థన',
+        ],
         'event_types' => [
             'wedding' => 'పెళ్లి',
             'birthday' => 'పుట్టినరోజు',

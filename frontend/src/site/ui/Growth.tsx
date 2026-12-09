@@ -10,6 +10,8 @@ import { useMoney } from '../ordering';
 import { PREVIEW } from '../preview';
 import type { SiteBanner, SiteData } from '../types';
 import { PageHeader } from './pages';
+import { cartCount as cartTotalCount, useCart } from '../cart';
+import { pageOf, pickPopup } from '../popups';
 
 const seenKey = (id: number) => `dd_banner_${id}`;
 function seen(id: number) {
@@ -85,49 +87,107 @@ export function BannerBar({ site }: { site: SiteData }) {
   );
 }
 
-/** Festive popup: once per visit, a few seconds in, never over checkout or the table page. */
+/** First visit to this website? Decided once per visit (the first page load), kept for the visit. */
+function isFirstVisit(): boolean {
+  try {
+    const flag = sessionStorage.getItem('dd_first_visit');
+    if (flag !== null) return flag === '1';
+    const first = localStorage.getItem('dd_visited') === null;
+    localStorage.setItem('dd_visited', String(Date.now()));
+    sessionStorage.setItem('dd_first_visit', first ? '1' : '0');
+    return first;
+  } catch {
+    return false;
+  }
+}
+const shownKey = (id: number) => `dd_popup_at_${id}`;
+function lastShown(id: number): number | null {
+  try {
+    const v = localStorage.getItem(shownKey(id));
+    return v ? Number(v) : null;
+  } catch {
+    return null;
+  }
+}
+/** Counted for the owner's report (views and button taps); failures are ignored. */
+function track(id: number, event: 'view' | 'click') {
+  void api.post(`/site/banners/${id}/event`, { event }).catch(() => undefined);
+}
+
+/**
+ * Website pop-up set up by the owner: the right one for this page (welcome on a first visit, a
+ * reminder when the cart has dishes, or an offer), after the owner's delay, as often as they chose.
+ * Never over checkout, an order or the table page.
+ */
 export function OfferPopup({ site }: { site: SiteData }) {
   const { t } = useTranslation();
   const text = useBannerText();
   const { pathname } = useLocation();
-  const popup = site.growth?.banners.find((b) => b.placement === 'popup');
-  const [open, setOpen] = useState(false);
+  const cartCount = useCart((s) => cartTotalCount(s.lines));
+  const [popup, setPopup] = useState<SiteBanner | null>(null);
+  // One pop-up per page load at most: closing it never brings up the next one.
+  const [done, setDone] = useState(false);
   const quiet = pathname.startsWith('/checkout') || pathname.startsWith('/order/') || pathname.startsWith('/t') || pathname === '/table' || PREVIEW;
+  const banners = site.growth?.banners;
   useEffect(() => {
-    if (!popup || quiet || seen(popup.id)) return;
-    const id = setTimeout(() => setOpen(true), 4000);
+    if (!banners?.length || quiet || done) return;
+    const pick = pickPopup(banners, { page: pageOf(pathname), cartCount, firstVisit: isFirstVisit(), now: Date.now(), lastShown, seenThisVisit: seen });
+    if (!pick) return;
+    const id = setTimeout(() => {
+      setPopup(pick);
+      setDone(true);
+      markSeen(pick.id);
+      track(pick.id, 'view');
+      try {
+        localStorage.setItem(shownKey(pick.id), String(Date.now()));
+        sessionStorage.setItem('dd_popup_shown', '1'); // the exit-intent popup then stays away this visit
+      } catch {
+        /* ignore */
+      }
+    }, (pick.delay_seconds ?? 4) * 1000);
     return () => clearTimeout(id);
-  }, [popup, quiet]);
+  }, [banners, quiet, pathname, cartCount, done]);
+  const close = () => setPopup(null);
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    if (!popup) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPopup(null);
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!popup || !open) return null;
-  const close = () => {
-    markSeen(popup.id);
-    setOpen(false);
-  };
+  }, [popup]);
+  if (!popup || quiet) return null;
   const { title, text: body } = text(popup);
+  const cartReminder = popup.kind === 'cart';
   return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/50 p-4 sm:items-center" onClick={close}>
-      <div role="dialog" aria-modal="true" aria-labelledby="offer-pop-title" className="s-card relative w-full max-w-md p-6 text-center" style={{ animation: 's-fade .5s var(--t-ease)' }} onClick={(e) => e.stopPropagation()}>
-        <button type="button" onClick={close} className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center" aria-label={t('common.close')} autoFocus>
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/50 p-4 backdrop-blur-[2px] sm:items-center" onClick={close}>
+      <div role="dialog" aria-modal="true" aria-labelledby="offer-pop-title" className="s-card s-popup relative w-full max-w-md overflow-hidden text-center" onClick={(e) => e.stopPropagation()}>
+        {popup.image && (
+          <div className="s-popup-photo">
+            <img src={popup.image.src} alt="" className="h-full w-full object-cover" />
+          </div>
+        )}
+        <button type="button" onClick={close} className={`absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full ${popup.image ? 'bg-black/45 text-white' : ''}`} aria-label={t('common.close')} autoFocus>
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
-        <p className="s-eyebrow">{t('site.offers.eyebrow')}</p>
-        <h2 id="offer-pop-title" className="s-h2 mt-2">
-          {title}
-        </h2>
-        {body && <p className="s-muted mt-3">{body}</p>}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-          {popup.coupon_code && <CopyCode code={popup.coupon_code} />}
-          {popup.cta_link && (
-            <Link to={popup.cta_link} className="s-btn s-btn-primary" onClick={close}>
-              {popup.cta_label || t('site.offers.see')}
-            </Link>
-          )}
+        <div className="p-6">
+          <p className="s-eyebrow">{t(popup.kind === 'welcome' ? 'site.popup.welcome' : cartReminder ? 'site.popup.cart' : 'site.offers.eyebrow')}</p>
+          <h2 id="offer-pop-title" className="s-h2 mt-2">
+            {title}
+          </h2>
+          {body && <p className="s-muted mt-3">{body}</p>}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            {popup.coupon_code && <CopyCode code={popup.coupon_code} />}
+            {cartReminder ? (
+              <button type="button" className="s-btn s-btn-primary" onClick={() => { track(popup.id, 'click'); close(); useCart.getState().setOpen(true); }}>
+                {popup.cta_label || t('site.exit.cartCta')}
+              </button>
+            ) : (
+              popup.cta_link && (
+                <Link to={popup.cta_link} className="s-btn s-btn-primary" onClick={() => { track(popup.id, 'click'); close(); }}>
+                  {popup.cta_label || t('site.offers.see')}
+                </Link>
+              )
+            )}
+          </div>
         </div>
       </div>
     </div>

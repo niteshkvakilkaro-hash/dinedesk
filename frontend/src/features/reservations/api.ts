@@ -19,6 +19,7 @@ export interface StaffReservation {
   status: ReservationStatus;
   source: 'website' | 'phone' | 'walk_in';
   notes: string | null;
+  occasion?: string | null;
   staff_note: string | null;
   cancelled_by: 'guest' | 'staff' | null;
   table: { id: number; label: string; seats: number } | null;

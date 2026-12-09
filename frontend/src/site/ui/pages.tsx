@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Info, Search, SlidersHorizontal } from 'lucide-react';
+import { useSearchParams } from 'react-router';
+import { Heart, Info, Search, SlidersHorizontal } from 'lucide-react';
 import type { PageKey, PageProps } from '@/themes/types';
 import { useLocalized, useSiteGallery, useSiteMenu } from '../data';
 import { SiteImg } from '../components/bits';
@@ -11,6 +12,8 @@ import { DishRow } from './DishCard';
 import { Hero } from './Hero';
 import { Divider, Hours, MapFacade, themeStyle } from './primitives';
 import { FeaturedRooms, HomeSections, QuickActions, Reserve } from './sections';
+import { OrderHub } from './OrderHub';
+import { Spotlight } from './Luxe';
 import { IN_APP } from '../app';
 
 const delay = (i: number) => ({ ['--i' as string]: i });
@@ -73,7 +76,9 @@ export function makeHome(extra?: ComponentType) {
       <>
         <Hero site={site} />
         <QuickActions site={site} />
+        <OrderHub site={site} />
         <FeaturedRooms site={site} />
+        <Spotlight site={site} />
         <HomeSections site={site} sections={sections} extra={extra} />
       </>
     );
@@ -84,7 +89,8 @@ function Menu({ site }: PageProps) {
   const { t } = useTranslation();
   const l = useLocalized();
   const { data: menu } = useSiteMenu();
-  const filter = useMenuFilter(menu);
+  const [params] = useSearchParams();
+  const filter = useMenuFilter(menu, params.get('q') ?? '');
   const { categories, vegOnly, search, hasDemo, filterCount } = filter;
   const [active, setActive] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -149,7 +155,11 @@ function Menu({ site }: PageProps) {
         <div className="s-wrap flex items-center gap-3 py-2.5 lg:py-3">
           <nav aria-label={t('site.categories')} className="s-tabs min-w-0 flex-1">
             {categories.map((c) => (
-              <a key={c.id} href={`#cat-${c.slug}`} className={`s-chip shrink-0 ${active === `cat-${c.slug}` ? 'is-active' : ''}`} aria-current={active === `cat-${c.slug}` ? 'true' : undefined}>
+              <a key={c.id} href={`#cat-${c.slug}`} className={`s-chip s-chip-photo shrink-0 ${active === `cat-${c.slug}` ? 'is-active' : ''}`} aria-current={active === `cat-${c.slug}` ? 'true' : undefined}>
+                {(() => {
+                  const photo = c.items.find((i) => i.image)?.image;
+                  return photo ? <img src={photo.src} alt="" loading="lazy" className="s-chip-img" /> : null;
+                })()}
                 {l(c, 'name')}
               </a>
             ))}
@@ -253,6 +263,12 @@ function MenuTools({ filter, openFilters }: { filter: ReturnType<typeof useMenuF
         <span className="h-2.5 w-2.5 rounded-full bg-[#2E9A55]" aria-hidden="true" />
         {t('site.vegOnly')}
       </button>
+      {(filter.hasFavs || filter.favOnly) && (
+        <button type="button" className="s-chip !min-h-11 shrink-0" aria-pressed={filter.favOnly} onClick={() => filter.setFavOnly(!filter.favOnly)}>
+          <Heart className={`h-4 w-4 ${filter.favOnly ? 'fill-current' : ''}`} aria-hidden="true" />
+          <span className="hidden sm:inline">{t('site.fav.filter')}</span>
+        </button>
+      )}
       {canFilter && (
         <button type="button" className="s-chip !min-h-11 shrink-0" aria-pressed={filterCount > 0} aria-haspopup="dialog" onClick={openFilters} aria-label={filterCount ? t('site.filtersCount', { count: filterCount }) : t('site.filters')}>
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />

@@ -3,7 +3,7 @@ import { useLocation } from 'react-router';
 import type { OrderSkin, ShellProps, ThemeModule } from '@/themes/types';
 import { Footer, MobileBar } from './Footer';
 import { Header } from './Header';
-import { useRevealAll } from './motion';
+import { useHeroDepth, useRevealAll } from './motion';
 import { makePages } from './pages';
 import { TableBar } from './TablePages';
 import { BannerBar, OfferPopup } from './Growth';
@@ -12,6 +12,7 @@ import { useActiveRoom } from '../hotel';
 import { RoomBar } from './HotelPages';
 import { IN_APP } from '../app';
 import { AppBar } from './AppBar';
+import { useFavourites } from '../favourites';
 import './site.css';
 
 /**
@@ -26,6 +27,9 @@ function Shell({ site, children }: ShellProps) {
   const { pathname } = useLocation();
   const home = pathname === '/';
   useRevealAll(root);
+  useHeroDepth(root);
+  const initFavs = useFavourites((s) => s.init);
+  useEffect(() => initFavs(), [initFavs]);
   // A new page fades and rises in (the first one doesn't: it is already on screen).
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);

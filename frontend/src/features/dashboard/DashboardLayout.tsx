@@ -15,6 +15,7 @@ import { useReservationAlerts } from '@/features/reservations/api';
 import { useTableAlerts } from '@/features/tables/api';
 import { BillingBanner, OutletSwitcher, SupportBar } from './AccountBanners';
 import { InAppAlerts } from './InAppAlerts';
+import { NotificationBell } from './NotificationBell';
 import { accessFrom, navGroups, SETTINGS_PAGES, type BadgeKey } from './navigation';
 import { CommandPalette, rememberPage, shortcutLabel } from './CommandPalette';
 import { SettingsBackLink } from './SettingsHub';
@@ -178,8 +179,12 @@ export default function DashboardLayout() {
                 <Wifi className="h-3.5 w-3.5" aria-hidden="true" /> {t('kds.live')}
               </span>
             )}
+            <NotificationBell enabled={!!tenant && !session?.support} />
             <Appearance theme={theme} />
-            <LanguageToggle onPick={(code) => void saveLanguage(code).catch(() => undefined)} />
+            {/* Phones change the language on My account; the header has no room for it there. */}
+            <span className="hidden sm:contents">
+              <LanguageToggle onPick={(code) => void saveLanguage(code).catch(() => undefined)} />
+            </span>
             <Link to="/dashboard/account" className="btn-ghost !min-h-10 !px-2.5" aria-label={t('dashboard.nav.account')} title={t('dashboard.nav.account')} aria-current={pathname.startsWith('/dashboard/account') ? 'page' : undefined}>
               <UserRound className="h-5 w-5" aria-hidden="true" />
               {session && <span className="hidden max-w-[9rem] truncate xl:inline">{session.user.name}</span>}
