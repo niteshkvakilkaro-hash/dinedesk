@@ -2797,7 +2797,22 @@
     "minutes_other": "{{count}} ਮਿੰਟ",
     "station": "ਸਟੇਸ਼ਨ",
     "allStations": "ਸਾਰੇ ਸਟੇਸ਼ਨ",
-    "mainKitchen": "ਮੁੱਖ ਕਿਚਨ"
+    "mainKitchen": "ਮੁੱਖ ਕਿਚਨ",
+    "new": "ਨਵਾਂ",
+    "itemsDone": "{{done}}/{{total}} ਹੋ ਗਏ",
+    "allDay": "ਕੁੱਲ ਬਾਕੀ",
+    "allDayHint": "ਸਾਰੀਆਂ ਟਿਕਟਾਂ ਵਿੱਚ ਅਜੇ ਬਣਾਉਣਾ ਬਾਕੀ",
+    "textSize": "ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ",
+    "smaller": "ਛੋਟੇ ਅੱਖਰ",
+    "bigger": "ਵੱਡੇ ਅੱਖਰ",
+    "stat": {
+      "active": "ਬਣ ਰਿਹਾ",
+      "late": "ਦੇਰੀ",
+      "avgPrep": "ਔਸਤ ਸਮਾਂ",
+      "oldest": "ਸਭ ਤੋਂ ਪੁਰਾਣਾ",
+      "min_one": "{{count}} ਮਿੰਟ",
+      "min_other": "{{count}} ਮਿੰਟ"
+    }
   },
   "pos": {
     "title": "POS",
@@ -2989,14 +3004,35 @@
     "noPlan": "ਵੇਟਰ ਐਪ Growth ਪਲਾਨ ਵਿੱਚ ਹੈ।",
     "tab": {
       "tables": "ਟੇਬਲ",
-      "calls": "ਕਾਲਾਂ"
+      "calls": "ਕਾਲਾਂ",
+      "ready": "ਤਿਆਰ"
     },
     "noCalls": "ਹੁਣੇ ਕੋਈ ਕਾਲ ਨਹੀਂ।",
     "freeTable": "ਖਾਲੀ ਟੇਬਲ। ਆਰਡਰ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਆਈਟਮ ਜੋੜੋ।",
     "addItems": "ਆਈਟਮ ਜੋੜੋ",
     "send_one": "{{count}} ਆਈਟਮ ਕਿਚਨ ਨੂੰ ਭੇਜੋ",
     "send_other": "{{count}} ਆਈਟਮਾਂ ਕਿਚਨ ਨੂੰ ਭੇਜੋ",
-    "sent": "{{table}} ਦਾ #{{number}} ਕਿਚਨ ਨੂੰ ਭੇਜ ਦਿੱਤਾ।"
+    "sent": "{{table}} ਦਾ #{{number}} ਕਿਚਨ ਨੂੰ ਭੇਜ ਦਿੱਤਾ।",
+    "seatedFor_one": "{{count}} ਮਿੰਟ",
+    "seatedFor_other": "{{count}} ਮਿੰਟ",
+    "running": "ਚਾਲੂ ਬਿੱਲ",
+    "greet": {
+      "morning": "ਸ਼ੁਭ ਸਵੇਰ, {{name}}",
+      "afternoon": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, {{name}}",
+      "evening": "ਸ਼ੁਭ ਸ਼ਾਮ, {{name}}"
+    },
+    "filter": {
+      "label": "ਟੇਬਲ ਦਿਖਾਓ",
+      "all": "ਸਾਰੇ"
+    },
+    "noArea": "ਹੋਰ ਟੇਬਲ",
+    "ready": {
+      "empty": "ਪਾਸ ਤੇ ਕੁਝ ਉਡੀਕ ਵਿੱਚ ਨਹੀਂ।",
+      "serve": "ਪਰੋਸ ਦਿੱਤਾ",
+      "servedTo": "{{what}} ਨੂੰ ਪਰੋਸ ਦਿੱਤਾ",
+      "waiting_one": "{{count}} ਮਿੰਟ ਤੋਂ ਉਡੀਕ",
+      "waiting_other": "{{count}} ਮਿੰਟ ਤੋਂ ਉਡੀਕ"
+    }
   },
   "customers": {
     "title": "ਗਾਹਕ",

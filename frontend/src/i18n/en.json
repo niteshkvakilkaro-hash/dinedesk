@@ -2797,7 +2797,22 @@
     "minutes_other": "{{count}} minutes",
     "station": "Station",
     "allStations": "All stations",
-    "mainKitchen": "Main kitchen"
+    "mainKitchen": "Main kitchen",
+    "new": "New",
+    "itemsDone": "{{done}}/{{total}} done",
+    "allDay": "All day",
+    "allDayHint": "Still to cook, across every ticket",
+    "textSize": "Text size",
+    "smaller": "Smaller text",
+    "bigger": "Bigger text",
+    "stat": {
+      "active": "Cooking",
+      "late": "Late",
+      "avgPrep": "Avg prep",
+      "oldest": "Oldest",
+      "min_one": "{{count}} min",
+      "min_other": "{{count}} min"
+    }
   },
   "pos": {
     "title": "POS",
@@ -2989,14 +3004,35 @@
     "noPlan": "The waiter app is part of the Growth plan.",
     "tab": {
       "tables": "Tables",
-      "calls": "Calls"
+      "calls": "Calls",
+      "ready": "Ready"
     },
     "noCalls": "No calls right now.",
     "freeTable": "Free table. Add items to start an order.",
     "addItems": "Add items",
     "send_one": "Send {{count}} item to kitchen",
     "send_other": "Send {{count}} items to kitchen",
-    "sent": "#{{number}} for {{table}} sent to the kitchen."
+    "sent": "#{{number}} for {{table}} sent to the kitchen.",
+    "seatedFor_one": "{{count}} min",
+    "seatedFor_other": "{{count}} min",
+    "running": "Running bill",
+    "greet": {
+      "morning": "Good morning, {{name}}",
+      "afternoon": "Good afternoon, {{name}}",
+      "evening": "Good evening, {{name}}"
+    },
+    "filter": {
+      "label": "Show tables",
+      "all": "All"
+    },
+    "noArea": "Other tables",
+    "ready": {
+      "empty": "Nothing waiting at the pass.",
+      "serve": "Served",
+      "servedTo": "Served to {{what}}",
+      "waiting_one": "Waiting {{count}} min",
+      "waiting_other": "Waiting {{count}} min"
+    }
   },
   "customers": {
     "title": "Customers",

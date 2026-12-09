@@ -2797,7 +2797,22 @@
     "minutes_other": "{{count}} মিনিট",
     "station": "স্টেশন",
     "allStations": "সব স্টেশন",
-    "mainKitchen": "মেইন কিচেন"
+    "mainKitchen": "মেইন কিচেন",
+    "new": "নতুন",
+    "itemsDone": "{{done}}/{{total}} হয়েছে",
+    "allDay": "মোট বাকি",
+    "allDayHint": "সব টিকিট মিলিয়ে এখনও রান্না বাকি",
+    "textSize": "লেখার আকার",
+    "smaller": "ছোট লেখা",
+    "bigger": "বড় লেখা",
+    "stat": {
+      "active": "রান্না হচ্ছে",
+      "late": "দেরি",
+      "avgPrep": "গড় সময়",
+      "oldest": "সবচেয়ে পুরনো",
+      "min_one": "{{count}} মিনিট",
+      "min_other": "{{count}} মিনিট"
+    }
   },
   "pos": {
     "title": "POS",
@@ -2989,14 +3004,35 @@
     "noPlan": "ওয়েটার অ্যাপ Growth প্ল্যানের অংশ।",
     "tab": {
       "tables": "টেবিল",
-      "calls": "ডাক"
+      "calls": "ডাক",
+      "ready": "তৈরি"
     },
     "noCalls": "এখন কোনো ডাক নেই।",
     "freeTable": "টেবিল খালি। অর্ডার শুরু করতে আইটেম যোগ করুন।",
     "addItems": "আইটেম যোগ করুন",
     "send_one": "{{count}}টি আইটেম কিচেনে পাঠান",
     "send_other": "{{count}}টি আইটেম কিচেনে পাঠান",
-    "sent": "{{table}}-এর #{{number}} কিচেনে পাঠানো হয়েছে।"
+    "sent": "{{table}}-এর #{{number}} কিচেনে পাঠানো হয়েছে।",
+    "seatedFor_one": "{{count}} মিনিট",
+    "seatedFor_other": "{{count}} মিনিট",
+    "running": "চলতি বিল",
+    "greet": {
+      "morning": "সুপ্রভাত, {{name}}",
+      "afternoon": "নমস্কার, {{name}}",
+      "evening": "শুভ সন্ধ্যা, {{name}}"
+    },
+    "filter": {
+      "label": "টেবিল দেখান",
+      "all": "সব"
+    },
+    "noArea": "অন্য টেবিল",
+    "ready": {
+      "empty": "পাসে কিছু অপেক্ষায় নেই।",
+      "serve": "পরিবেশন হয়েছে",
+      "servedTo": "{{what}}-এ পরিবেশন হয়েছে",
+      "waiting_one": "{{count}} মিনিট ধরে অপেক্ষা",
+      "waiting_other": "{{count}} মিনিট ধরে অপেক্ষা"
+    }
   },
   "customers": {
     "title": "কাস্টমার",

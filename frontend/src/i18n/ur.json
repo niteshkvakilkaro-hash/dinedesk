@@ -2797,7 +2797,22 @@
     "minutes_other": "{{count}} منٹ",
     "station": "اسٹیشن",
     "allStations": "سبھی اسٹیشن",
-    "mainKitchen": "مین کچن"
+    "mainKitchen": "مین کچن",
+    "new": "نیا",
+    "itemsDone": "{{done}}/{{total}} ہو گئے",
+    "allDay": "کل باقی",
+    "allDayHint": "تمام ٹکٹوں میں ابھی پکانا باقی",
+    "textSize": "حروف کا سائز",
+    "smaller": "چھوٹے حروف",
+    "bigger": "بڑے حروف",
+    "stat": {
+      "active": "پک رہا ہے",
+      "late": "تاخیر",
+      "avgPrep": "اوسط وقت",
+      "oldest": "سب سے پرانا",
+      "min_one": "{{count}} منٹ",
+      "min_other": "{{count}} منٹ"
+    }
   },
   "pos": {
     "title": "POS",
@@ -2989,14 +3004,35 @@
     "noPlan": "ویٹر ایپ Growth پلان میں شامل ہے۔",
     "tab": {
       "tables": "ٹیبل",
-      "calls": "کالز"
+      "calls": "کالز",
+      "ready": "تیار"
     },
     "noCalls": "ابھی کوئی کال نہیں۔",
     "freeTable": "خالی ٹیبل۔ آرڈر شروع کرنے کے لیے آئٹم شامل کریں۔",
     "addItems": "آئٹم شامل کریں",
     "send_one": "{{count}} آئٹم کچن میں بھیجیں",
     "send_other": "{{count}} آئٹم کچن میں بھیجیں",
-    "sent": "{{table}} کا #{{number}} کچن میں بھیج دیا گیا۔"
+    "sent": "{{table}} کا #{{number}} کچن میں بھیج دیا گیا۔",
+    "seatedFor_one": "{{count}} منٹ",
+    "seatedFor_other": "{{count}} منٹ",
+    "running": "جاری بل",
+    "greet": {
+      "morning": "صبح بخیر، {{name}}",
+      "afternoon": "آداب، {{name}}",
+      "evening": "شام بخیر، {{name}}"
+    },
+    "filter": {
+      "label": "ٹیبل دکھائیں",
+      "all": "سب"
+    },
+    "noArea": "دیگر ٹیبل",
+    "ready": {
+      "empty": "پاس پر کچھ انتظار میں نہیں۔",
+      "serve": "پیش کر دیا",
+      "servedTo": "{{what}} کو پیش کر دیا",
+      "waiting_one": "{{count}} منٹ سے انتظار",
+      "waiting_other": "{{count}} منٹ سے انتظار"
+    }
   },
   "customers": {
     "title": "گاہک",

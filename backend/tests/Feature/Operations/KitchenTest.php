@@ -75,4 +75,25 @@ class KitchenTest extends OperationsTestCase
         $this->app->forgetScopedInstances();
         $this->actingAsUser($this->ownerOf($this->tenant))->getJson('/api/v1/tenant/kitchen/tickets')->assertForbidden();
     }
+
+    public function test_waiters_see_ready_food_at_the_pass_and_serve_it(): void
+    {
+        $waiter = $this->staff($this->tenant, 'waiter');
+        $kitchen = $this->staff($this->tenant, 'kitchen');
+        $this->actingAsUser($waiter)->postJson('/api/v1/tenant/pos/orders', ['type' => 'dine_in', 'source' => 'waiter', 'dining_table_id' => $this->table('T2'), 'items' => [$this->lassi()]])->assertCreated();
+        $id = $this->asTenant(fn () => Kot::value('id'));
+
+        // Still cooking: nothing at the pass, and a waiter can't bump it from there.
+        $this->actingAsUser($waiter)->getJson('/api/v1/tenant/kitchen/pass')->assertOk()->assertJsonCount(0, 'data');
+        $this->actingAsUser($waiter)->postJson("/api/v1/tenant/kitchen/pass/{$id}/served")->assertNotFound();
+
+        $this->actingAsUser($kitchen)->postJson("/api/v1/tenant/kitchen/tickets/{$id}/status", ['status' => 'ready'])->assertOk();
+        $this->actingAsUser($waiter)->getJson('/api/v1/tenant/kitchen/pass')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.table_label', 'T2')->assertJsonPath('data.0.status', 'ready');
+        $this->actingAsUser($waiter)->postJson("/api/v1/tenant/kitchen/pass/{$id}/served")->assertOk()->assertJsonPath('data.status', 'served');
+        $this->actingAsUser($waiter)->getJson('/api/v1/tenant/kitchen/pass')->assertJsonCount(0, 'data');
+
+        // Kitchen-only staff don't run the floor.
+        $this->actingAsUser($kitchen)->getJson('/api/v1/tenant/kitchen/pass')->assertForbidden();
+    }
 }

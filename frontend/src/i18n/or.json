@@ -2797,7 +2797,22 @@
     "minutes_other": "{{count}} ମିନିଟ୍",
     "station": "ଷ୍ଟେସନ୍",
     "allStations": "ସବୁ ଷ୍ଟେସନ୍",
-    "mainKitchen": "ମୁଖ୍ୟ କିଚେନ୍"
+    "mainKitchen": "ମୁଖ୍ୟ କିଚେନ୍",
+    "new": "ନୂଆ",
+    "itemsDone": "{{done}}/{{total}} ହେଲା",
+    "allDay": "ମୋଟ ବାକି",
+    "allDayHint": "ସବୁ ଟିକେଟରେ ଏବେ ରାନ୍ଧିବା ବାକି",
+    "textSize": "ଅକ୍ଷର ଆକାର",
+    "smaller": "ଛୋଟ ଅକ୍ଷର",
+    "bigger": "ବଡ଼ ଅକ୍ଷର",
+    "stat": {
+      "active": "ରନ୍ଧା ହେଉଛି",
+      "late": "ବିଳମ୍ବ",
+      "avgPrep": "ହାରାହାରି ସମୟ",
+      "oldest": "ସବୁଠୁ ପୁରୁଣା",
+      "min_one": "{{count}} ମିନିଟ",
+      "min_other": "{{count}} ମିନିଟ"
+    }
   },
   "pos": {
     "title": "POS",
@@ -2989,14 +3004,35 @@
     "noPlan": "ୱେଟର ଆପ୍ Growth ପ୍ଲାନ୍‌ରେ ଅଛି।",
     "tab": {
       "tables": "ଟେବୁଲ୍",
-      "calls": "କଲ୍"
+      "calls": "କଲ୍",
+      "ready": "ପ୍ରସ୍ତୁତ"
     },
     "noCalls": "ଏବେ କୌଣସି କଲ୍ ନାହିଁ।",
     "freeTable": "ଖାଲି ଟେବୁଲ୍। ଅର୍ଡର ଆରମ୍ଭ କରିବାକୁ ଆଇଟମ୍ ଯୋଡନ୍ତୁ।",
     "addItems": "ଆଇଟମ୍ ଯୋଡନ୍ତୁ",
     "send_one": "{{count}}ଟି ଆଇଟମ୍ କିଚେନ୍‌କୁ ପଠାନ୍ତୁ",
     "send_other": "{{count}}ଟି ଆଇଟମ୍ କିଚେନ୍‌କୁ ପଠାନ୍ତୁ",
-    "sent": "{{table}}ର #{{number}} କିଚେନ୍‌କୁ ପଠାଗଲା।"
+    "sent": "{{table}}ର #{{number}} କିଚେନ୍‌କୁ ପଠାଗଲା।",
+    "seatedFor_one": "{{count}} ମିନିଟ",
+    "seatedFor_other": "{{count}} ମିନିଟ",
+    "running": "ଚାଲୁ ବିଲ",
+    "greet": {
+      "morning": "ସୁପ୍ରଭାତ, {{name}}",
+      "afternoon": "ନମସ୍କାର, {{name}}",
+      "evening": "ଶୁଭ ସନ୍ଧ୍ୟା, {{name}}"
+    },
+    "filter": {
+      "label": "ଟେବୁଲ ଦେଖାନ୍ତୁ",
+      "all": "ସବୁ"
+    },
+    "noArea": "ଅନ୍ୟ ଟେବୁଲ",
+    "ready": {
+      "empty": "ପାସରେ କିଛି ଅପେକ୍ଷା କରୁନାହିଁ।",
+      "serve": "ପରଷା ହେଲା",
+      "servedTo": "{{what}}କୁ ପରଷା ହେଲା",
+      "waiting_one": "{{count}} ମିନିଟ ଧରି ଅପେକ୍ଷା",
+      "waiting_other": "{{count}} ମିନିଟ ଧରି ଅପେକ୍ଷା"
+    }
   },
   "customers": {
     "title": "ଗ୍ରାହକ",

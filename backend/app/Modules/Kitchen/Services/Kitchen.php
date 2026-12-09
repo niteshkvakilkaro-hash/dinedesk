@@ -161,6 +161,13 @@ class Kitchen
         ];
     }
 
+    /** Tickets the kitchen marked ready and nobody has served yet, oldest first. */
+    public function pass(): array
+    {
+        return Kot::with('items')->where('status', 'ready')->orderBy('ready_at')->orderBy('id')->get()
+            ->map(fn (Kot $k) => $this->present($k))->values()->all();
+    }
+
     public function present(Kot $k): array
     {
         return [
