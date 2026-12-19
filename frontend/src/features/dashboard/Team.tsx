@@ -75,7 +75,7 @@ function AddMember({ roles, onClose }: { roles: Role[]; onClose: () => void }) {
         <legend className="field-label">{t('dashboard.team.signInWith')}</legend>
         <div className="grid grid-cols-2 gap-2">
           {(['mobile', 'email'] as const).map((m) => (
-            <label key={m} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-xl border text-sm font-semibold ${method === m ? 'border-ink bg-ink text-paper' : 'border-line'}`}>
+            <label key={m} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-xl border text-sm font-semibold ${method === m ? 'border-brand bg-brand text-white' : 'border-line'}`}>
               <input type="radio" name="method" value={m} checked={method === m} onChange={() => setMethod(m)} className="sr-only" />
               {m === 'mobile' ? t('dashboard.team.byMobile') : t('dashboard.team.byEmail')}
             </label>

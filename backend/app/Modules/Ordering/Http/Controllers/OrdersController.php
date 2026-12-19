@@ -30,7 +30,7 @@ class OrdersController extends Controller
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
         $tz = $this->context->require()->timezone;
-        $q = Order::query()->withSum('items', 'quantity')->with('rider:id,name');
+        $q = Order::query()->withSum('items', 'quantity')->with(['rider:id,name', 'invoices']);
 
         match ($data['view'] ?? 'active') {
             // Paid online orders and all pay-later ones; unpaid online orders stay out of the kitchen's way.
@@ -64,7 +64,7 @@ class OrdersController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        return $this->ok($this->presenter->forStaff(Order::with(['items', 'events'])->findOrFail($id)));
+        return $this->ok($this->presenter->forStaff(Order::with(['items', 'events', 'invoices'])->findOrFail($id)));
     }
 
     public function transition(Request $request, int $id, OrderFlow $flow): JsonResponse

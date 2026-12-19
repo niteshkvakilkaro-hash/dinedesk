@@ -327,7 +327,7 @@ function Language() {
               lang={l.code}
               disabled={busy}
               onClick={() => current !== l.code && void pick(l.code)}
-              className={`flex min-h-12 w-full items-center justify-center rounded-xl border px-3 font-semibold ${current === l.code ? 'border-ink bg-ink text-paper' : 'border-line hover:border-ink/30'}`}
+              className={`flex min-h-12 w-full items-center justify-center rounded-xl border px-3 font-semibold ${current === l.code ? 'border-brand bg-brand text-white' : 'border-line hover:border-ink/30'}`}
               style={{ fontFamily: 'system-ui, sans-serif' }}
             >
               {l.label}

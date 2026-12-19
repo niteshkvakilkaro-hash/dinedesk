@@ -83,7 +83,7 @@ function ZoneEditor({ zone, onClose }: { zone: Zone | 'new'; onClose: () => void
           <legend className="field-label">{t('orderingAdmin.zoneBy')}</legend>
           <div className="grid grid-cols-2 gap-2">
             {(['pincode', 'radius'] as const).map((ty) => (
-              <label key={ty} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-xl border text-sm font-semibold ${form.type === ty ? 'border-ink bg-ink text-paper' : 'border-line'}`}>
+              <label key={ty} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-xl border text-sm font-semibold ${form.type === ty ? 'border-brand bg-brand text-white' : 'border-line'}`}>
                 <input type="radio" name="zone-type" className="sr-only" checked={form.type === ty} onChange={() => set('type', ty)} />
                 {t(`orderingAdmin.by.${ty}`)}
               </label>

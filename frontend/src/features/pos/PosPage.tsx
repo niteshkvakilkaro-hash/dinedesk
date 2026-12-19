@@ -137,7 +137,7 @@ function Ticket({ lines, setLines, onBill, online, tenant, pack }: { lines: Tick
         <div className="space-y-2">
           <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t('pos.apps.label')}>
             {(['', ...apps] as const).map((c) => (
-              <button key={c || 'counter'} type="button" role="radio" aria-checked={channel === c} onClick={() => setChannel(c)} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${channel === c ? 'border-ink bg-ink text-paper' : 'border-line'}`}>
+              <button key={c || 'counter'} type="button" role="radio" aria-checked={channel === c} onClick={() => setChannel(c)} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${channel === c ? 'border-brand bg-brand text-white' : 'border-line'}`}>
                 {c ? APP_NAMES[c] : t('pos.apps.counter')}
               </button>
             ))}

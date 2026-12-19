@@ -126,7 +126,7 @@ function TypeDialog({ type, onClose }: { type: RoomTypeRow | 'new' | null; onClo
           <div className="flex flex-wrap gap-2">
             {AMENITIES.map((a) => {
               const on = f.amenities.includes(a);
-              return <button key={a} type="button" aria-pressed={on} onClick={() => setF({ ...f, amenities: on ? f.amenities.filter((x) => x !== a) : [...f.amenities, a] })} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${on ? 'border-ink bg-ink text-paper' : 'border-ink/15'}`}>{t(`hotel.amenity.${a}`)}</button>;
+              return <button key={a} type="button" aria-pressed={on} onClick={() => setF({ ...f, amenities: on ? f.amenities.filter((x) => x !== a) : [...f.amenities, a] })} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${on ? 'border-brand bg-brand text-white' : 'border-ink/15'}`}>{t(`hotel.amenity.${a}`)}</button>;
             })}
           </div>
         </fieldset>

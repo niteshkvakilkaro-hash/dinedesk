@@ -222,7 +222,7 @@ function SubscribersTab() {
         <button type="button" className="btn-primary !min-h-10 text-sm" onClick={() => setEditing('new')}><Plus className="h-4 w-4" aria-hidden="true" /> {t('tiffin.newSub')}</button>
         <div className="flex flex-wrap gap-1.5">
           {FILTERS.map((f) => (
-            <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${filter === f ? 'border-ink bg-ink text-paper' : 'border-line'}`}>
+            <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${filter === f ? 'border-brand bg-brand text-white' : 'border-line'}`}>
               {t(`tiffin.filter.${f}`)}{f === 'requested' && meta.requested ? ` (${meta.requested})` : ''}
             </button>
           ))}

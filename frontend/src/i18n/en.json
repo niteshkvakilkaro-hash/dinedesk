@@ -2241,7 +2241,12 @@
     "upiNoRef": "UPI payment of {{amount}}: check your UPI or bank app before handing the order over.",
     "upiReceived": "Payment received",
     "upiConfirmed": "Payment marked as received",
-    "viewProof": "View payment screenshot"
+    "viewProof": "View payment screenshot",
+    "pay": {
+      "take": "Take payment · {{amount}}",
+      "takeAndHand": "Take payment & hand over · {{amount}}",
+      "unpaidNote": "Not paid yet: {{amount}}. Take the payment (cash, UPI or card) before handing it over."
+    }
   },
   "menuAdmin": {
     "title": "Menu",

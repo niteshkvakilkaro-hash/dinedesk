@@ -14,7 +14,7 @@ import { useCan, useFeature, useSession } from '@/hooks/useSession';
 import { Badge, SkeletonRows } from '@/components/ui';
 import ClockCard from '@/features/staff/ClockCard';
 import { GetStarted } from './GetStarted';
-import { spotlight, useCountUp } from './effects';
+import { useCountUp } from './effects';
 import { accessFrom } from './navigation';
 
 const SETUP = ['account', 'type', 'details', 'theme', 'branding', 'menu', 'live'] as const;
@@ -68,35 +68,26 @@ export default function Overview() {
 
   return (
     <div className="space-y-6">
-      <motion.section {...enter(0)} className="dd-hero rounded-card p-5 sm:p-7" aria-labelledby="dash-title">
-        <span className="dd-orb -right-16 -top-20 h-64 w-64 bg-[var(--dd-side-active)] opacity-25" aria-hidden="true" />
-        <span className="dd-orb -bottom-24 left-1/3 h-56 w-56 bg-[var(--dd-brand)] opacity-20 [animation-delay:-6s]" aria-hidden="true" />
+      <motion.section {...enter(0)} className="card p-5 sm:p-6" aria-labelledby="dash-title">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 id="dash-title" className="text-xs font-bold uppercase tracking-[.18em] text-brand-strong">{t('dashboard.home.title')}</h1>
-            <p className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">{t(`waiter.greet.${greet}`, { name: session.user.name.split(' ')[0] })}</p>
+            <h1 id="dash-title" className="text-xs font-bold uppercase tracking-[.16em] text-brand">{t('dashboard.home.title')}</h1>
+            <p className="mt-1.5 text-2xl font-extrabold tracking-tight sm:text-3xl">{t(`waiter.greet.${greet}`, { name: session.user.name.split(' ')[0] })}</p>
             <p className="mt-1 max-w-xl text-sm text-muted sm:text-base">{t('dashboard.home.welcome', { name: session.user.name.split(' ')[0], business: tenant.name })}</p>
           </div>
-          <div className="dd-glass flex items-center gap-3 rounded-2xl px-4 py-2.5">
-            <CalendarDays className="h-5 w-5 text-brand" aria-hidden="true" />
+          <div className="flex items-center gap-3 rounded-2xl border border-line px-4 py-2.5">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-soft text-brand"><CalendarDays className="h-5 w-5" aria-hidden="true" /></span>
             <div className="leading-tight">
               <p className="font-bold">{new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(now)}</p>
               <p className="text-xs text-muted">{new Intl.DateTimeFormat(locale, { weekday: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(now)}</p>
             </div>
           </div>
         </div>
-        {d?.stats && (
-          <ul className="mt-5 flex flex-wrap gap-2 text-sm font-semibold">
-            <li className="dd-glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5"><UtensilsCrossed className="h-4 w-4 text-brand" aria-hidden="true" /> {d.stats.orders.value} {t('dashboard.home.stat.orders')}</li>
-            <li className="dd-glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5"><IndianRupee className="h-4 w-4 text-brand" aria-hidden="true" /> {formatINR(d.stats.revenue.value)}</li>
-            <li className="dd-glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5"><CalendarCheck className="h-4 w-4 text-brand" aria-hidden="true" /> {d.stats.bookings.value} {t('dashboard.home.stat.bookings')}</li>
-          </ul>
-        )}
       </motion.section>
 
       {trialDays !== null && (
-        <motion.div {...enter(1)} className="flex items-center gap-3 rounded-card bg-ink px-5 py-4 text-paper dark:border dark:border-line dark:bg-surface dark:text-ink">
-          <Clock className="h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
+        <motion.div {...enter(1)} className="flex items-center gap-3 rounded-card border border-brand/25 bg-brand-soft px-5 py-4 text-ink">
+          <Clock className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
           <p className="font-semibold">{t('dashboard.trialLeft', { count: trialDays, plan: tenant.plan.name })}</p>
         </motion.div>
       )}
@@ -107,10 +98,11 @@ export default function Overview() {
       {/* Staff clock in here; the owner doesn't need to. */}
       {tenant.status !== 'onboarding' && session.role !== 'owner' && !session.support && <ClockCard />}
 
+      {dash.isLoading && <SkeletonRows rows={6} />}
+      {d?.stats && <StatCards d={d} />}
+
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-6">
-          {dash.isLoading && <SkeletonRows rows={6} />}
-          {d?.stats && <StatCards d={d} />}
           {d?.series && d.distribution && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
               <RevenueChart series={d.series} hotel={d.hotel} />
@@ -133,26 +125,25 @@ export default function Overview() {
         </div>
 
         <aside className="space-y-6">
-          <section className="dd-lift relative overflow-hidden rounded-card bg-side dd-side-glow p-5 text-side-ink" aria-labelledby="site-title">
-            <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-side-active/25 blur-2xl" aria-hidden="true" />
+          <section className="card dd-lift relative p-5" aria-labelledby="site-title">
             <h2 id="site-title" className="relative text-xl font-extrabold">
               {tenant.name}
             </h2>
-            <p className="relative mt-1 text-sm text-side-muted">
+            <p className="relative mt-1 text-sm text-muted">
               {t(`types.${tenant.business_type}`)} · {tenant.city}
             </p>
-            <p className="relative mt-3 break-all font-mono text-xs text-side-muted">{tenant.site_host}</p>
+            <p className="relative mt-3 break-all font-mono text-xs text-muted">{tenant.site_host}</p>
             {tenant.status === 'live' && (
               <p className="relative mt-1 flex items-center gap-2 text-sm font-semibold">
                 <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" /> {t('dashboard.siteLive')}
               </p>
             )}
             <div className="relative mt-4 flex flex-wrap gap-2">
-              <a href={tenantSiteUrl(tenant.slug)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-side-active px-4 text-sm font-bold text-side-active-ink">
+              <a href={tenantSiteUrl(tenant.slug)} target="_blank" rel="noopener noreferrer" className="btn-primary !min-h-10 !px-4 text-sm">
                 {t('dashboard.openSite')} <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
               {canTheme && (
-                <Link to="/dashboard/website" className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-side-ink hover:bg-side-hover">
+                <Link to="/dashboard/website" className="btn-ghost !min-h-10 !px-3 text-sm">
                   <Palette className="h-4 w-4" aria-hidden="true" /> {t('dashboard.customiseSite')}
                 </Link>
               )}
@@ -202,46 +193,27 @@ function Change({ value }: { value: number | null }) {
   );
 }
 
-function Sparkline({ points, color }: { points: number[]; color: string }) {
-  if (points.length < 2 || points.every((p) => !p)) return null;
-  const max = Math.max(...points);
-  const w = 100;
-  const h = 28;
-  const xy = points.map((p, i) => [(i / (points.length - 1)) * w, h - (max ? (p / max) * (h - 4) : 0) - 2]);
-  const line = xy.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="mt-2 h-7 w-full" aria-hidden="true">
-      <path d={`${line} L${w},${h} L0,${h} Z`} fill={color} opacity={0.14} />
-      <path d={line} fill="none" stroke={color} strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function StatCard({ id, title, icon: Icon, tint, value, money, change, foot, spark }: { id: string; title: string; icon: typeof Users; tint: string; value: number; money?: boolean; change: number | null; foot: string; spark?: number[] }) {
+function StatCard({ id, title, icon: Icon, tint, value, money, change, foot }: { id: string; title: string; icon: typeof Users; tint: string; value: number; money?: boolean; change: number | null; foot: string }) {
   const shown = useCountUp(value);
   const text = money ? formatINR(Math.round(shown)) : String(Math.round(shown));
   return (
-    <section
-      onPointerMove={spotlight}
-      className="dd-lift dd-spot overflow-hidden rounded-card border border-line bg-[color-mix(in_srgb,var(--tint)_8%,var(--dd-surface))] p-4"
-      style={{ ['--tint' as string]: tint }}
-      aria-labelledby={`stat-${id}`}
-    >
-      <div className="flex items-center justify-between gap-3">
-        <h2 id={`stat-${id}`} className="text-sm font-semibold text-muted">
-          {title}
-        </h2>
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[color-mix(in_srgb,var(--tint)_30%,var(--dd-surface))] to-[color-mix(in_srgb,var(--tint)_10%,var(--dd-surface))] text-[var(--tint)] shadow-[0_6px_16px_-8px_var(--tint)]">
+    <section className="card dd-lift flex h-full flex-col p-4 sm:p-5" style={{ ['--tint' as string]: tint }} aria-labelledby={`stat-${id}`}>
+      <div className="flex items-center gap-3">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--tint)_12%,var(--dd-surface))] text-[var(--tint)]">
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
+        <h2 id={`stat-${id}`} className="min-w-0 truncate text-sm font-semibold text-muted">
+          {title}
+        </h2>
       </div>
-      <p className="mt-1 break-words text-xl font-extrabold leading-tight tabular-nums sm:text-[1.65rem]">
+      <p className="mt-3 break-words text-2xl font-extrabold leading-tight tabular-nums sm:text-[1.75rem]">
         <span aria-hidden="true">{text}</span>
         <span className="sr-only">{money ? formatINR(value) : value}</span>
       </p>
-      <Change value={change} />
-      {spark && <Sparkline points={spark} color={tint} />}
-      <p className={`${spark ? 'mt-2' : 'mt-3'} border-t border-line pt-3 text-xs text-muted`}>{foot}</p>
+      <div className="mt-1 min-h-5">
+        <Change value={change} />
+      </div>
+      <p className="mt-auto border-t border-line pt-3 text-xs leading-relaxed text-muted">{foot}</p>
     </section>
   );
 }
@@ -249,19 +221,18 @@ function StatCard({ id, title, icon: Icon, tint, value, money, change, foot, spa
 function StatCards({ d }: { d: DashboardData }) {
   const { t } = useTranslation();
   const s = d.stats!;
-  const spark = d.series?.map((p) => Number(p.restaurant) + Number(p.rooms));
   const cards = [
     { key: 'bookings', icon: CalendarCheck, tint: 'var(--dd-success)', value: Number(s.bookings.value), change: s.bookings.change, foot: d.hotel ? t('dashboard.home.bookingsFoot', { rooms: s.bookings.rooms, tables: s.bookings.tables }) : t('dashboard.home.tablesFoot', { count: s.bookings.tables }) },
     { key: 'orders', icon: UtensilsCrossed, tint: 'var(--dd-brand)', value: Number(s.orders.value), change: s.orders.change, foot: Object.entries(s.orders.by_type).map(([k, n]) => `${t(`order.type.${k}`)}: ${n}`).join(' · ') || t('dashboard.home.noOrders') },
-    { key: 'revenue', icon: IndianRupee, tint: 'var(--dd-sky)', value: Number(s.revenue.value), money: true, spark, change: s.revenue.change, foot: d.hotel ? t('dashboard.home.revenueFoot', { rooms: formatINR(s.revenue.rooms), food: formatINR(s.revenue.restaurant) }) : t('dashboard.home.revenueFootFood') },
+    { key: 'revenue', icon: IndianRupee, tint: 'var(--dd-sky)', value: Number(s.revenue.value), money: true, change: s.revenue.change, foot: d.hotel ? t('dashboard.home.revenueFoot', { rooms: formatINR(s.revenue.rooms), food: formatINR(s.revenue.restaurant) }) : t('dashboard.home.revenueFootFood') },
     { key: 'customers', icon: Users, tint: 'var(--dd-violet)', value: Number(s.customers.value), change: s.customers.change, foot: t('dashboard.home.customersFoot', { new: s.customers.new, returning: s.customers.returning }) },
   ];
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 wide:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {cards.map(({ key, ...card }) => (
         <StatCard key={key} id={key} title={t(`dashboard.home.stat.${key}`)} {...card} />
       ))}
-      <p className="col-span-2 text-xs text-muted wide:col-span-4">{t('dashboard.home.period')}</p>
+      <p className="col-span-2 text-xs text-muted lg:col-span-4">{t('dashboard.home.period')}</p>
     </div>
   );
 }
@@ -291,22 +262,12 @@ function RevenueChart({ series, hotel }: { series: NonNullable<DashboardData['se
         <div className="h-56" role="img" aria-label={t('dashboard.home.revenueTitle')}>
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
-              <defs>
-                <linearGradient id="g-food" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={c.brand} stopOpacity={0.25} />
-                  <stop offset="100%" stopColor={c.brand} stopOpacity={0} />
-                </linearGradient>
-                <linearGradient id="g-rooms" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={c.success} stopOpacity={0.25} />
-                  <stop offset="100%" stopColor={c.success} stopOpacity={0} />
-                </linearGradient>
-              </defs>
               <CartesianGrid stroke={c.line} strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="label" tick={{ fill: c.muted, fontSize: 12 }} axisLine={false} tickLine={false} />
               <YAxis tickFormatter={short} tick={{ fill: c.muted, fontSize: 12 }} axisLine={false} tickLine={false} width={56} />
               <Tooltip formatter={(v) => formatINR(Number(v))} contentStyle={{ background: c.surface, border: `1px solid ${c.line}`, borderRadius: 12, color: c.ink }} />
-              {hotel && <Area type="monotone" dataKey="rooms" name={t('dashboard.home.rooms')} stroke={c.success} strokeWidth={2.5} fill="url(#g-rooms)" dot={{ r: 3 }} isAnimationActive={!reduceChart} animationDuration={900} />}
-              <Area type="monotone" dataKey="restaurant" name={t('dashboard.home.restaurant')} stroke={c.brand} strokeWidth={2.5} fill="url(#g-food)" dot={{ r: 3 }} isAnimationActive={!reduceChart} animationDuration={900} />
+              {hotel && <Area type="monotone" dataKey="rooms" name={t('dashboard.home.rooms')} stroke={c.success} strokeWidth={2.5} fill={c.success} fillOpacity={0.08} dot={{ r: 3 }} isAnimationActive={!reduceChart} animationDuration={900} />}
+              <Area type="monotone" dataKey="restaurant" name={t('dashboard.home.restaurant')} stroke={c.brand} strokeWidth={2.5} fill={c.brand} fillOpacity={0.1} dot={{ r: 3 }} isAnimationActive={!reduceChart} animationDuration={900} />
             </AreaChart>
           </ResponsiveContainer>
         </div>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 
 /** Ease-out curve used by the count-up (fast start, gentle stop). */
@@ -34,11 +34,4 @@ export function useCountUp(target: number, ms = 900): number {
     return () => cancelAnimationFrame(frame);
   }, [target, ms, reduce]);
   return value;
-}
-
-/** Pointer handler for `.dd-spot`: the soft light follows the pointer over the card. */
-export function spotlight(e: PointerEvent<HTMLElement>) {
-  const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
-  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
 }

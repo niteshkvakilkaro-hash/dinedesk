@@ -25,7 +25,8 @@ class AppOrdersTest extends OperationsTestCase
         $this->assertSame('30.00', $res['commission']); // 25% of ₹120 food value before GST
 
         $saved = $this->asTenant(fn () => Order::findOrFail($res['id']));
-        $this->assertSame(['swiggy', 'SW-55021', 'completed'], [$saved->channel, $saved->channel_ref, $saved->status]);
+        // Paid through the app, but still to be cooked: it stays with the kitchen until the rider picks it up.
+        $this->assertSame(['swiggy', 'SW-55021', 'confirmed', 'paid'], [$saved->channel, $saved->channel_ref, $saved->status, $saved->payment_status]);
         $bill = $this->asTenant(fn () => Invoice::where('number', $res['bill'])->with('payments')->firstOrFail());
         $this->assertSame('paid', $bill->status);
         $this->assertSame([['app', $bill->total, 'Swiggy SW-55021']], $bill->payments->map(fn ($p) => [$p->mode, $p->amount, $p->reference])->all());

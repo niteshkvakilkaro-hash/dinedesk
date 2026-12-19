@@ -261,7 +261,7 @@ function HousekeepingTab() {
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('hotel.hkFilter')}>
         {(['', ...HK_STATES] as const).map((k) => (
-          <button key={k || 'all'} type="button" role="radio" aria-checked={filter === k} onClick={() => setFilter(k)} className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold ${filter === k ? 'border-ink bg-ink text-paper' : 'border-ink/15'}`}>
+          <button key={k || 'all'} type="button" role="radio" aria-checked={filter === k} onClick={() => setFilter(k)} className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold ${filter === k ? 'border-brand bg-brand text-white' : 'border-ink/15'}`}>
             {k ? t(`hotel.hk.${k}`) : t('hotel.all')} ({k ? q.data.filter((r) => r.housekeeping === k).length : q.data.length})
           </button>
         ))}

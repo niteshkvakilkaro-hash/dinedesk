@@ -29,7 +29,7 @@ function Progress({ step }: { step: number }) {
           const state = n < step ? 'done' : n === step ? 'current' : 'todo';
           return (
             <li key={key} aria-current={state === 'current' ? 'step' : undefined} className="min-w-0">
-              <span className={`block h-1.5 rounded-full ${state === 'done' ? 'bg-ink' : state === 'current' ? 'bg-brand' : 'bg-line'}`} />
+              <span className={`block h-1.5 rounded-full ${state === 'done' ? 'bg-brand-strong' : state === 'current' ? 'bg-brand' : 'bg-line'}`} />
               <span className={`mt-1.5 hidden truncate text-xs sm:block ${state === 'current' ? 'font-bold text-ink' : 'text-muted'}`}>
                 {t(`onboarding.steps.${key}`)}
               </span>

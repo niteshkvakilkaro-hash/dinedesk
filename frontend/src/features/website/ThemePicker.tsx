@@ -27,7 +27,7 @@ export function ThemeCards({ value, onChange }: { value: ThemeKey; onChange: (ke
             <span className="relative block aspect-[4/3] overflow-hidden border-b border-line" style={{ background: def.tokens.colors.bg }}>
               <img src={def.preview} alt="" className="h-full w-full object-cover object-top" loading="lazy" width={640} height={480} />
               {selected && (
-                <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-ink text-paper">
+                <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-brand text-white">
                   <Check className="h-4 w-4" aria-hidden="true" />
                 </span>
               )}
@@ -217,7 +217,7 @@ export function LivePreview({ slug, state, reloadKey = 0 }: { slug: string; stat
         <p className="text-sm font-semibold text-muted">{t('website.livePreview')}</p>
         <div className="flex rounded-full border border-line bg-surface p-0.5" role="group" aria-label={t('website.previewDevice')}>
           {(['desktop', 'mobile'] as const).map((d) => (
-            <button key={d} type="button" aria-pressed={device === d} onClick={() => setDevice(d)} className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold ${device === d ? 'bg-ink text-paper' : 'text-muted'}`}>
+            <button key={d} type="button" aria-pressed={device === d} onClick={() => setDevice(d)} className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold ${device === d ? 'bg-brand text-white' : 'text-muted'}`}>
               {d === 'desktop' ? <Monitor className="h-4 w-4" aria-hidden="true" /> : <Smartphone className="h-4 w-4" aria-hidden="true" />}
               {t(`website.${d}`)}
             </button>

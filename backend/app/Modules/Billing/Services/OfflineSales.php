@@ -84,7 +84,7 @@ class OfflineSales
                 'message' => 'Collected ₹'.Money::toRupees($paid).' but the bill is ₹'.Money::toRupees($due).'. Settle it in Open bills.'];
         }
         try {
-            $this->billing->pay($invoice, $this->allocate($sale['payments'], $due), $by);
+            $this->billing->pay($invoice, $this->allocate($sale['payments'], $due), $by, handedOver: true);
         } catch (Throwable $e) {
             return ['ref' => $ref, 'status' => 'needs_attention', 'order_number' => $order->number, 'bill' => $invoice->number, 'message' => $e->getMessage()];
         }
