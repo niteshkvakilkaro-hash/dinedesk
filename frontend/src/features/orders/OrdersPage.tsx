@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useOpenParam } from '@/lib/urlParams';
-import { BedDouble, Bell, BellOff, Bike, Clock, ImageIcon, MapPin, Phone, RefreshCw, Search, ShoppingBag, Store, UtensilsCrossed } from 'lucide-react';
+import { BedDouble, Bell, BellOff, Bike, CheckCircle2, CircleDollarSign, Clock, ImageIcon, MapPin, Phone, RefreshCw, Search, ShoppingBag, Store, UtensilsCrossed } from 'lucide-react';
+import { BillDialog, type BillTarget } from '@/features/pos/BillDialog';
 import { api, ApiError, openFile } from '@/lib/api';
 import { formatINR } from '@/lib/format';
 import { useCan, useFeature, useSession } from '@/hooks/useSession';
@@ -32,6 +33,43 @@ interface OrderRow {
   placed_at: string;
   table_label: string | null;
   rider_name?: string | null;
+  /** The order's current bill (not voided), if one was made. */
+  bill?: { id: number; number: string; status: 'unpaid' | 'paid' } | null;
+  /** On a table's running bill: paid with the table, not on its own. */
+  on_table?: boolean;
+}
+
+type OnBill = (target: BillTarget) => void;
+
+/**
+ * Paid at the counter (takeaway, or a walk-in "pay at counter" order) and not paid yet:
+ * staff take the payment here (cash / UPI / card, printed bill) before handing it over.
+ * Table orders are paid with the table's bill; delivery cash is collected by the rider.
+ */
+function counterDue(o: Pick<OrderRow, 'payment_method' | 'payment_status' | 'status' | 'type' | 'on_table'>): boolean {
+  return ['counter', 'cod'].includes(o.payment_method) && o.type !== 'delivery' && !o.on_table && o.status !== 'cancelled' && o.payment_status !== 'paid';
+}
+
+function useCanBill() {
+  return useCan('pos.use') && useFeature('pos');
+}
+
+function billTarget(o: Pick<OrderRow, 'number' | 'bill'> & { id: number }, title: string): BillTarget {
+  return o.bill?.status === 'unpaid' ? { title, invoiceId: o.bill.id } : { title, orderIds: [o.id] };
+}
+
+/** Paid / not paid, at a glance: green with a tick, or amber "to be paid". */
+function PaymentPill({ o }: { o: Pick<OrderRow, 'payment_method' | 'payment_status' | 'bill' | 'on_table'> }) {
+  const { t } = useTranslation();
+  const paid = o.payment_status === 'paid';
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${paid ? 'bg-success-soft text-success' : o.payment_status === 'refund_due' || o.payment_status === 'failed' ? 'bg-danger-soft text-danger' : 'bg-warn-soft text-warn'}`}>
+      {paid ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> : <CircleDollarSign className="h-3.5 w-3.5" aria-hidden="true" />}
+      {/* A table's orders are paid with the table's bill, not at the counter one by one. */}
+      {o.on_table && o.payment_method !== 'online' ? t('order.type.dine_in') : t(`order.payShort.${o.payment_method}`)} · {t(`order.paymentStatus.${o.payment_status}`)}
+      {o.bill && <span className="font-mono font-semibold opacity-80">· {o.bill.number}</span>}
+    </span>
+  );
 }
 
 interface OrderDetail extends OrderRow {
@@ -79,22 +117,37 @@ function useTransition(onDone?: () => void) {
   });
 }
 
-function NextButton({ order, onCancel }: { order: { internal_id?: number; id: number; next?: OrderStatus[]; status: OrderStatus; type: OrderType; payment_method: string; payment_status: string }; onCancel: () => void }) {
+function NextButton({ order, onCancel, onBill }: { order: Pick<OrderRow, 'number' | 'total' | 'bill' | 'on_table' | 'payment_method' | 'payment_status' | 'status' | 'type'> & { internal_id?: number; id: number; next?: OrderStatus[] }; onCancel: () => void; onBill: OnBill }) {
   const { t } = useTranslation();
   const canManage = useCan('orders.manage');
+  const canBill = useCanBill();
   const move = useTransition();
-  if (!canManage) return null;
+  const due = canBill && counterDue(order);
+  const takePayment = () => onBill(billTarget({ id: order.internal_id ?? order.id, number: order.number, bill: order.bill }, t('pos.billFor', { number: order.number })));
+  if (!canManage) return due ? <button type="button" className="btn-brand !min-h-10 !px-4 text-sm" onClick={takePayment}><CircleDollarSign className="h-4 w-4" aria-hidden="true" /> {t('orders.pay.take', { amount: formatINR(order.total) })}</button> : null;
   const next = order.next ?? defaultNext(order.status, order.type);
   const forward = next.filter((s) => s !== 'cancelled');
   const id = order.internal_id ?? order.id;
   const unpaidOnline = order.payment_method === 'online' && order.payment_status !== 'paid';
   return (
     <div className="flex flex-wrap gap-2">
-      {forward.map((s) => (
-        <button key={s} type="button" className="btn-brand !min-h-10 !px-4 text-sm" disabled={move.isPending || unpaidOnline} onClick={() => move.mutate({ id, status: s })}>
-          {move.isPending ? <Spinner className="h-4 w-4" /> : t(`orders.action.${s}`)}
+      {forward.map((s) =>
+        // Handing over an unpaid counter order: take the payment first (paying a ready order completes it).
+        s === 'completed' && due ? (
+          <button key={s} type="button" className="btn-brand !min-h-10 !px-4 text-sm" onClick={takePayment}>
+            <CircleDollarSign className="h-4 w-4" aria-hidden="true" /> {t('orders.pay.takeAndHand', { amount: formatINR(order.total) })}
+          </button>
+        ) : (
+          <button key={s} type="button" className="btn-brand !min-h-10 !px-4 text-sm" disabled={move.isPending || unpaidOnline} onClick={() => move.mutate({ id, status: s })}>
+            {move.isPending ? <Spinner className="h-4 w-4" /> : t(`orders.action.${s}`)}
+          </button>
+        ),
+      )}
+      {due && !forward.includes('completed') && (
+        <button type="button" className="btn-outline !min-h-10 !px-4 text-sm" onClick={takePayment}>
+          <CircleDollarSign className="h-4 w-4 text-brand" aria-hidden="true" /> {t('orders.pay.take', { amount: formatINR(order.total) })}
         </button>
-      ))}
+      )}
       {next.includes('cancelled') && (
         <button type="button" className="btn-ghost !min-h-10 !px-3 text-sm text-danger" onClick={onCancel}>
           {t('orders.cancel')}
@@ -127,7 +180,7 @@ function CancelDialog({ order, onClose }: { order: { id: number; number: number 
       <p className="text-sm text-muted">{t('orders.cancelHint')}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {reasons.map((r) => (
-          <button key={r} type="button" onClick={() => setReason(r)} className={`min-h-10 rounded-full border px-3 text-sm ${reason === r ? 'border-ink bg-ink text-paper' : 'border-line'}`}>
+          <button key={r} type="button" onClick={() => setReason(r)} className={`min-h-10 rounded-full border px-3 text-sm ${reason === r ? 'border-brand bg-brand text-white' : 'border-line'}`}>
             {r}
           </button>
         ))}
@@ -202,7 +255,7 @@ function RiderSection({ order }: { order: OrderDetail }) {
   );
 }
 
-function OrderDetailDialog({ id, onClose, onCancel }: { id: number | null; onClose: () => void; onCancel: (o: { id: number; number: number }) => void }) {
+function OrderDetailDialog({ id, onClose, onCancel, onBill }: { id: number | null; onClose: () => void; onCancel: (o: { id: number; number: number }) => void; onBill: OnBill }) {
   const { t } = useTranslation();
   const query = useQuery({ queryKey: ['order-detail', id], queryFn: async () => (await api.get<OrderDetail>(`/tenant/orders/${id}`)).data, enabled: !!id, refetchInterval: 15_000 });
   const o = query.data;
@@ -217,9 +270,7 @@ function OrderDetailDialog({ id, onClose, onCancel }: { id: number | null; onClo
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={o.status}>{t(`order.status.${o.status}`)}</Badge>
             <Badge tone="neutral">{t(`order.type.${o.type}`)}</Badge>
-            <Badge tone={o.payment_status}>
-              {t(`order.payShort.${o.payment_method}`)} · {t(`order.paymentStatus.${o.payment_status}`)}
-            </Badge>
+            <PaymentPill o={o} />
             {o.scheduled_for && (
               <Badge tone="pending">
                 <Clock className="mr-1 h-3 w-3" aria-hidden="true" />
@@ -229,6 +280,7 @@ function OrderDetailDialog({ id, onClose, onCancel }: { id: number | null; onClo
           </div>
           {o.payment_method === 'online' && o.payment_status !== 'paid' && o.status !== 'cancelled' && <Alert tone="warn">{t('orders.awaitingPayment')}</Alert>}
           {o.payment_status === 'refund_due' && <Alert tone="danger">{t('orders.refundDue')}</Alert>}
+          {counterDue(o) && <Alert tone="warn">{t('orders.pay.unpaidNote', { amount: formatINR(o.total) })}</Alert>}
           {o.payment_method === 'upi' && ['unpaid', 'pending'].includes(o.payment_status) && o.status !== 'cancelled' && <UpiCheck order={o} />}
 
           <section className="grid grid-cols-1 gap-3 rounded-xl bg-paper p-4 sm:grid-cols-2">
@@ -297,14 +349,14 @@ function OrderDetailDialog({ id, onClose, onCancel }: { id: number | null; onClo
             </ol>
           </section>
 
-          <NextButton order={o} onCancel={() => onCancel({ id: o.internal_id, number: o.number })} />
+          <NextButton order={o} onBill={onBill} onCancel={() => onCancel({ id: o.internal_id, number: o.number })} />
         </div>
       )}
     </Dialog>
   );
 }
 
-function OrderCard({ o, onOpen, onCancel }: { o: OrderRow; onOpen: () => void; onCancel: () => void }) {
+function OrderCard({ o, onOpen, onCancel, onBill }: { o: OrderRow; onOpen: () => void; onCancel: () => void; onBill: OnBill }) {
   const { t } = useTranslation();
   const ago = useTimeAgo();
   const Icon = TYPE_ICON[o.type];
@@ -324,7 +376,7 @@ function OrderCard({ o, onOpen, onCancel }: { o: OrderRow; onOpen: () => void; o
         </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           <Badge tone={o.status}>{t(`order.status.${o.status}`)}</Badge>
-          <Badge tone={o.payment_status}>{t(`order.payShort.${o.payment_method}`)}</Badge>
+          <PaymentPill o={o} />
           {o.rider_name && (
             <Badge tone="neutral">
               <Bike className="mr-1 h-3 w-3" aria-hidden="true" />
@@ -335,7 +387,7 @@ function OrderCard({ o, onOpen, onCancel }: { o: OrderRow; onOpen: () => void; o
         </div>
       </button>
       <div className="mt-3">
-        <NextButton order={o} onCancel={onCancel} />
+        <NextButton order={o} onBill={onBill} onCancel={onCancel} />
       </div>
     </li>
   );
@@ -352,6 +404,7 @@ export default function OrdersPage() {
   // From the dashboard search: ?open=<order id> opens that order.
   useOpenParam((v) => Number(v) > 0 && setOpenId(Number(v)));
   const [cancelling, setCancelling] = useState<{ id: number; number: number } | null>(null);
+  const [billing, setBilling] = useState<BillTarget | null>(null);
   const sound = useAlertPrefs((s) => s.sound);
   const setSound = useAlertPrefs((s) => s.setSound);
   const q = useDebounced(search, 300);
@@ -427,7 +480,7 @@ export default function OrdersPage() {
       <div className="flex flex-wrap items-center gap-2">
         <div role="tablist" aria-label={t('orders.title')} className="flex gap-1 overflow-x-auto">
           {(['active', 'scheduled', 'completed', 'cancelled', 'all'] as View[]).map((v) => (
-            <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => { setView(v); setPage(1); }} className={`min-h-10 whitespace-nowrap rounded-full px-4 text-sm font-semibold ${view === v ? 'bg-ink text-paper' : 'hover:bg-ink/5'}`}>
+            <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => { setView(v); setPage(1); }} className={`min-h-10 whitespace-nowrap rounded-full px-4 text-sm font-semibold ${view === v ? 'bg-brand text-white' : 'hover:bg-ink/5'}`}>
               {t(`orders.view.${v}`)}
             </button>
           ))}
@@ -463,7 +516,7 @@ export default function OrdersPage() {
                 </h2>
                 <ul className="space-y-3">
                   {list.map((o) => (
-                    <OrderCard key={o.id} o={o} onOpen={() => setOpenId(o.id)} onCancel={() => setCancelling({ id: o.id, number: o.number })} />
+                    <OrderCard key={o.id} o={o} onBill={setBilling} onOpen={() => setOpenId(o.id)} onCancel={() => setCancelling({ id: o.id, number: o.number })} />
                   ))}
                 </ul>
               </section>
@@ -516,7 +569,8 @@ export default function OrdersPage() {
         </>
       )}
 
-      <OrderDetailDialog id={openId} onClose={() => setOpenId(null)} onCancel={(o) => { setOpenId(null); setCancelling(o); }} />
+      <OrderDetailDialog id={openId} onBill={(b) => { setOpenId(null); setBilling(b); }} onClose={() => setOpenId(null)} onCancel={(o) => { setOpenId(null); setCancelling(o); }} />
+      <BillDialog target={billing} onClose={() => setBilling(null)} />
       <CancelDialog key={cancelling?.id ?? 0} order={cancelling} onClose={() => setCancelling(null)} />
       <p className="flex items-center gap-2 text-xs text-muted">
         <Store className="h-4 w-4" aria-hidden="true" /> {t('orders.liveNote')}

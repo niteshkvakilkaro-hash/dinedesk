@@ -146,8 +146,7 @@ export default function DashboardLayout() {
   return (
     <div className="min-h-screen pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
       {session && <SupportBar session={session} />}
-      <header className="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur">
-        <span className="dd-topline" aria-hidden="true" />
+      <header className="sticky top-0 z-30 border-b border-line bg-surface">
         <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <Logo to="/dashboard" compact />
@@ -200,7 +199,7 @@ export default function DashboardLayout() {
 
       <div className="lg:flex">
         {/* Desktop: grouped sidebar; it can shrink to icons to give big screens (POS, previews) more room. */}
-        <aside className={`sticky top-16 hidden h-[calc(100vh-4rem)] shrink-0 flex-col border-r border-side-line bg-side dd-side-glow text-side-ink transition-[width] duration-200 lg:flex ${collapsed ? 'w-[4.5rem]' : 'w-60'}`}>
+        <aside className={`sticky top-16 hidden h-[calc(100vh-4rem)] shrink-0 flex-col border-r border-side-line bg-side text-side-ink transition-[width] duration-200 lg:flex ${collapsed ? 'w-[4.5rem]' : 'w-60'}`}>
           <nav ref={sideNav} aria-label={t('dashboard.nav.label')} className="flex min-h-0 flex-1 flex-col">
             {/* Settings stays pinned at the bottom; the rest scrolls. */}
             {[groups.filter((g) => g.key !== 'settings'), groups.filter((g) => g.key === 'settings')].map((part, p) => !!part.length && (
@@ -299,7 +298,7 @@ export default function DashboardLayout() {
                   const active = isActive(i);
                   return (
                     <li key={to}>
-                      <button type="button" onClick={() => navigate(to)} aria-current={active ? 'page' : undefined} className={`flex min-h-14 w-full items-center gap-3 rounded-xl border px-4 text-start font-semibold ${active ? 'border-ink bg-ink text-paper' : 'border-line'}`}>
+                      <button type="button" onClick={() => navigate(to)} aria-current={active ? 'page' : undefined} className={`flex min-h-14 w-full items-center gap-3 rounded-xl border px-4 text-start font-semibold ${active ? 'border-brand bg-brand text-white' : 'border-line'}`}>
                         <Icon className="h-5 w-5 shrink-0" aria-hidden="true" /> <span className="truncate">{label}</span>
                         {badge(n)}
                       </button>

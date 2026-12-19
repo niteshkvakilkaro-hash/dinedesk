@@ -339,7 +339,7 @@ export default function WaiterApp() {
 
   return (
     <div className="min-h-screen bg-paper">
-      <header className="sticky top-0 z-20 bg-gradient-to-br from-[#14110F] to-[#2a1d14] px-4 text-white shadow-lg">
+      <header className="sticky top-0 z-20 bg-[#14110F] px-4 text-white shadow-lg">
         <div className="flex h-16 items-center gap-3">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10" aria-hidden="true"><LayoutGrid className="h-5 w-5" /></span>
           <div className="min-w-0 flex-1">
@@ -368,7 +368,7 @@ export default function WaiterApp() {
             <>
               <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label={t('waiter.filter.label')}>
                 {(['all', 'free', 'occupied', 'bill_requested'] as const).map((f) => (
-                  <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-bold transition-colors ${filter === f ? 'border-ink bg-ink text-paper' : 'border-line bg-surface'}`}>
+                  <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-bold transition-colors ${filter === f ? 'border-brand bg-brand text-white' : 'border-line bg-surface'}`}>
                     {f !== 'all' && <span className={`h-2 w-2 rounded-full ${STATE[f].dot}`} aria-hidden="true" />}
                     {f === 'all' ? t('waiter.filter.all') : t(`tablesAdmin.state.${f}`)}
                     <span className={`rounded-full px-1.5 text-xs tabular-nums ${filter === f ? 'bg-paper/20' : 'bg-ink/5'}`}>{counts[f]}</span>

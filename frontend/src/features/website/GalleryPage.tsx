@@ -45,7 +45,7 @@ function PhotoForm({ initial, file, busy, error, onSubmit, onCancel }: { initial
         <legend className="field-label">{t('gallery.category')}</legend>
         <div className="flex flex-wrap gap-2">
           {CATEGORIES.map((c) => (
-            <label key={c} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold ${category === c ? 'border-ink bg-ink text-paper' : 'border-line'}`}>
+            <label key={c} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold ${category === c ? 'border-brand bg-brand text-white' : 'border-line'}`}>
               <input type="radio" name="category" value={c} checked={category === c} onChange={() => setCategory(c)} className="sr-only" />
               {t(`site.galleryCat.${c}`)}
             </label>

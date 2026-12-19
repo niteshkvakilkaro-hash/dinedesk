@@ -274,13 +274,13 @@ function BannersTab() {
       <Dialog open={!!editing} onClose={() => setEditing(null)} title={editing === 'new' ? t('marketing.newBanner') : t('marketing.editBanner')} wide>
         <form className="space-y-4" onSubmit={(ev) => { ev.preventDefault(); save.mutate(); }} noValidate>
           <fieldset><legend className="field-label">{t('marketing.placement')}</legend>
-            <div className="flex flex-wrap gap-2">{(['bar', 'popup', 'offer'] as const).map((p) => <button key={p} type="button" aria-pressed={f.placement === p} onClick={() => setF({ ...f, placement: p })} className={`rounded-full border px-4 py-2 text-sm font-semibold ${f.placement === p ? 'border-ink bg-ink text-paper' : 'border-line'}`}>{t(`marketing.placements.${p}`)}</button>)}</div>
+            <div className="flex flex-wrap gap-2">{(['bar', 'popup', 'offer'] as const).map((p) => <button key={p} type="button" aria-pressed={f.placement === p} onClick={() => setF({ ...f, placement: p })} className={`rounded-full border px-4 py-2 text-sm font-semibold ${f.placement === p ? 'border-brand bg-brand text-white' : 'border-line'}`}>{t(`marketing.placements.${p}`)}</button>)}</div>
             <p className="mt-1 text-sm text-muted">{t(`marketing.placementHint.${f.placement}`)}</p>
           </fieldset>
           {f.placement === 'popup' && (
             <div className="space-y-4 rounded-2xl border border-line p-4">
               <fieldset><legend className="field-label">{t('marketing.popup.kind')}</legend>
-                <div className="flex flex-wrap gap-2">{(['offer', 'welcome', 'cart'] as const).map((k) => <button key={k} type="button" aria-pressed={f.kind === k} onClick={() => setF({ ...f, kind: k })} className={`rounded-full border px-4 py-2 text-sm font-semibold ${f.kind === k ? 'border-ink bg-ink text-paper' : 'border-line'}`}>{t(`marketing.popup.kinds.${k}`)}</button>)}</div>
+                <div className="flex flex-wrap gap-2">{(['offer', 'welcome', 'cart'] as const).map((k) => <button key={k} type="button" aria-pressed={f.kind === k} onClick={() => setF({ ...f, kind: k })} className={`rounded-full border px-4 py-2 text-sm font-semibold ${f.kind === k ? 'border-brand bg-brand text-white' : 'border-line'}`}>{t(`marketing.popup.kinds.${k}`)}</button>)}</div>
                 <p className="mt-1 text-sm text-muted">{t(`marketing.popup.kindHint.${f.kind}`)}</p>
               </fieldset>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -289,7 +289,7 @@ function BannersTab() {
                 <Field label={t('marketing.popup.frequency')}>{(a) => <select {...a} className="field-input" value={f.frequency} onChange={(x) => setF({ ...f, frequency: x.target.value as PopupFrequency })}>{(['session', 'daily', 'weekly', 'once'] as const).map((q) => <option key={q} value={q}>{t(`marketing.popup.frequencies.${q}`)}</option>)}</select>}</Field>
               </div>
               <fieldset><legend className="field-label">{t('marketing.popup.pages')}</legend>
-                <div className="flex flex-wrap gap-2">{POPUP_PAGES.map((pg) => { const on = f.pages.includes(pg); return <button key={pg} type="button" aria-pressed={on} onClick={() => setF({ ...f, pages: on ? f.pages.filter((x) => x !== pg) : [...f.pages, pg] })} className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold ${on ? 'border-ink bg-ink text-paper' : 'border-line'}`}>{t(`marketing.popup.pageNames.${pg}`)}</button>; })}</div>
+                <div className="flex flex-wrap gap-2">{POPUP_PAGES.map((pg) => { const on = f.pages.includes(pg); return <button key={pg} type="button" aria-pressed={on} onClick={() => setF({ ...f, pages: on ? f.pages.filter((x) => x !== pg) : [...f.pages, pg] })} className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold ${on ? 'border-brand bg-brand text-white' : 'border-line'}`}>{t(`marketing.popup.pageNames.${pg}`)}</button>; })}</div>
                 <p className="mt-1 text-sm text-muted">{f.pages.length ? t('marketing.popup.pagesSome') : t('marketing.popup.pagesAll')}</p>
               </fieldset>
             </div>

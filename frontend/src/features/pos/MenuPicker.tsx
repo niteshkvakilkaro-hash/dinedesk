@@ -60,7 +60,7 @@ function OptionsDialog({ item, onClose, onAdd }: { item: MenuItem | null; onClos
         {variants.length > 0 && (
           <div className="grid grid-cols-2 gap-2">
             {variants.map((v) => (
-              <button key={v.id} type="button" aria-pressed={variant?.id === v.id} onClick={() => setVariantId(v.id)} className={`rounded-xl border px-3 py-3 text-left ${variant?.id === v.id ? 'border-ink bg-ink text-paper' : 'border-line'}`}>
+              <button key={v.id} type="button" aria-pressed={variant?.id === v.id} onClick={() => setVariantId(v.id)} className={`rounded-xl border px-3 py-3 text-left ${variant?.id === v.id ? 'border-brand bg-brand text-white' : 'border-line'}`}>
                 <span className="block font-semibold">{v.name}</span>
                 <span className="text-sm opacity-80">{formatINR(v.price)}</span>
               </button>
@@ -74,7 +74,7 @@ function OptionsDialog({ item, onClose, onAdd }: { item: MenuItem | null; onClos
             </legend>
             <div className="flex flex-wrap gap-2">
               {g.addons.filter((a) => a.is_available).map((a) => (
-                <button key={a.id} type="button" aria-pressed={addonIds.includes(a.id)} onClick={() => toggle(g.id, a.id)} className={`rounded-full border px-3 py-1.5 text-sm ${addonIds.includes(a.id) ? 'border-ink bg-ink text-paper' : 'border-line'}`}>
+                <button key={a.id} type="button" aria-pressed={addonIds.includes(a.id)} onClick={() => toggle(g.id, a.id)} className={`rounded-full border px-3 py-1.5 text-sm ${addonIds.includes(a.id) ? 'border-brand bg-brand text-white' : 'border-line'}`}>
                   {a.name} +{formatINR(a.price)}
                 </button>
               ))}
@@ -146,7 +146,7 @@ export function MenuPicker({ menu, onAdd, compact = false }: { menu: MenuCategor
       </div>
       <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t('site.categories')}>
         {[{ id: 'all' as const, name: t('reservationsAdmin.all') }, ...menu.map((c) => ({ id: c.id, name: c.name }))].map((c) => (
-          <button key={c.id} type="button" aria-pressed={cat === c.id} onClick={() => setCat(c.id)} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold ${cat === c.id ? 'border-ink bg-ink text-paper' : 'border-line bg-surface'}`}>
+          <button key={c.id} type="button" aria-pressed={cat === c.id} onClick={() => setCat(c.id)} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold ${cat === c.id ? 'border-brand bg-brand text-white' : 'border-line bg-surface'}`}>
             {c.name}
           </button>
         ))}

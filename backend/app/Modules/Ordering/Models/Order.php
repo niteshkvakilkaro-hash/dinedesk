@@ -6,7 +6,9 @@ use App\Models\User;
 use App\Modules\Tenancy\Support\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+use App\Modules\Billing\Models\Invoice;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
@@ -75,6 +77,12 @@ class Order extends Model
     }
 
     /** The delivery rider taking this order (delivery orders only). */
+    /** Bills this order is on (a voided one stays listed with status void). */
+    public function invoices(): BelongsToMany
+    {
+        return $this->belongsToMany(Invoice::class, 'invoice_order');
+    }
+
     public function rider(): BelongsTo
     {
         return $this->belongsTo(User::class, 'rider_id');

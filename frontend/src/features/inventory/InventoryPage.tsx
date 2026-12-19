@@ -139,7 +139,7 @@ function StockTab() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className="btn-primary !min-h-10 text-sm" onClick={() => setEditing('new')}><Plus className="h-4 w-4" aria-hidden="true" /> {t('inventory.add')}</button>
-        <button type="button" aria-pressed={onlyLow} onClick={() => setOnlyLow(!onlyLow)} className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold ${onlyLow ? 'border-ink bg-ink text-paper' : 'border-line'}`}>{t('inventory.onlyLow', { count: d.low })}</button>
+        <button type="button" aria-pressed={onlyLow} onClick={() => setOnlyLow(!onlyLow)} className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold ${onlyLow ? 'border-brand bg-brand text-white' : 'border-line'}`}>{t('inventory.onlyLow', { count: d.low })}</button>
         <p className="ml-auto text-sm text-muted">{t('inventory.value', { value: formatMoney(d.value) })}</p>
       </div>
       {d.low > 0 && <Alert tone="warn">{t('inventory.lowAlert', { count: d.low })}</Alert>}
@@ -206,7 +206,7 @@ function RecipesTab() {
       <ul className="card max-h-[70vh] divide-y divide-line overflow-y-auto">
         {dishes.map((d) => (
           <li key={d.id}>
-            <button type="button" onClick={() => setDishId(d.id)} aria-pressed={dishId === d.id} className={`flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-sm ${dishId === d.id ? 'bg-ink text-paper' : 'hover:bg-ink/5'}`}>
+            <button type="button" onClick={() => setDishId(d.id)} aria-pressed={dishId === d.id} className={`flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-sm ${dishId === d.id ? 'bg-brand text-white' : 'hover:bg-ink/5'}`}>
               <span><span className="block font-semibold">{d.name}</span><span className="text-xs opacity-70">{d.category}</span></span>
               {d.lines.length > 0 && <Badge tone="paid">{d.lines.length}</Badge>}
             </button>

@@ -173,7 +173,7 @@ export function DishEditor({ menu, allergens, item, categoryId, open, onClose }:
             <legend className="field-label">{t('menuAdmin.foodType')}</legend>
             <div className="flex gap-2">
               {FOOD.map((f) => (
-                <label key={f} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border px-2 text-sm font-semibold ${form.food_type === f ? 'border-ink bg-ink text-paper' : 'border-line'}`}>
+                <label key={f} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border px-2 text-sm font-semibold ${form.food_type === f ? 'border-brand bg-brand text-white' : 'border-line'}`}>
                   <input type="radio" name="food_type" className="sr-only" checked={form.food_type === f} onChange={() => set('food_type', f)} />
                   {t(`site.foodType.${f}`)}
                 </label>
@@ -250,7 +250,7 @@ export function DishEditor({ menu, allergens, item, categoryId, open, onClose }:
               {menu.addon_groups.map((g) => {
                 const on = form.addon_group_ids.includes(g.id);
                 return (
-                  <label key={g.id} className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm ${on ? 'border-ink bg-ink text-paper' : 'border-line'}`}>
+                  <label key={g.id} className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm ${on ? 'border-brand bg-brand text-white' : 'border-line'}`}>
                     <input type="checkbox" className="sr-only" checked={on} onChange={() => set('addon_group_ids', on ? form.addon_group_ids.filter((id) => id !== g.id) : [...form.addon_group_ids, g.id])} />
                     {g.name}
                   </label>
@@ -265,7 +265,7 @@ export function DishEditor({ menu, allergens, item, categoryId, open, onClose }:
             <legend className="field-label">{t('menuAdmin.spice')}</legend>
             <div className="flex gap-2">
               {[0, 1, 2, 3].map((n) => (
-                <label key={n} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border text-sm ${form.spice_level === n ? 'border-ink bg-ink text-paper' : 'border-line'}`}>
+                <label key={n} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border text-sm ${form.spice_level === n ? 'border-brand bg-brand text-white' : 'border-line'}`}>
                   <input type="radio" name="spice" className="sr-only" checked={form.spice_level === n} onChange={() => set('spice_level', n)} />
                   {n === 0 ? t('menuAdmin.notSpicy') : '🌶'.repeat(n)}
                 </label>
@@ -278,7 +278,7 @@ export function DishEditor({ menu, allergens, item, categoryId, open, onClose }:
               {allergens.map((al) => {
                 const on = form.allergens.includes(al);
                 return (
-                  <label key={al} className={`flex min-h-9 cursor-pointer items-center rounded-full border px-2.5 text-xs font-semibold ${on ? 'border-ink bg-ink text-paper' : 'border-line'}`}>
+                  <label key={al} className={`flex min-h-9 cursor-pointer items-center rounded-full border px-2.5 text-xs font-semibold ${on ? 'border-brand bg-brand text-white' : 'border-line'}`}>
                     <input type="checkbox" className="sr-only" checked={on} onChange={() => set('allergens', on ? form.allergens.filter((x) => x !== al) : [...form.allergens, al])} />
                     {t(`menuAdmin.allergen.${al}`)}
                   </label>
@@ -294,7 +294,7 @@ export function DishEditor({ menu, allergens, item, categoryId, open, onClose }:
                 const allowed = form.food_type === 'veg' || d === 'gluten_free';
                 const on = allowed && form.diet_tags.includes(d);
                 return (
-                  <label key={d} className={`flex min-h-9 items-center rounded-full border px-2.5 text-xs font-semibold ${on ? 'border-ink bg-ink text-paper' : 'border-line'} ${allowed ? 'cursor-pointer' : 'cursor-not-allowed opacity-45'}`}>
+                  <label key={d} className={`flex min-h-9 items-center rounded-full border px-2.5 text-xs font-semibold ${on ? 'border-brand bg-brand text-white' : 'border-line'} ${allowed ? 'cursor-pointer' : 'cursor-not-allowed opacity-45'}`}>
                     <input type="checkbox" className="sr-only" disabled={!allowed} checked={on} onChange={() => set('diet_tags', on ? form.diet_tags.filter((x) => x !== d) : [...form.diet_tags, d])} />
                     {t(`site.diet.${d}`)}
                   </label>

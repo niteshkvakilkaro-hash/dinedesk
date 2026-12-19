@@ -108,7 +108,7 @@ export function BillDialog({ target, onClose, onDone }: { target: BillTarget | n
   }, [b]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const refresh = () => {
-    for (const k of ['pos-open', 'tables-live', 'orders', 'day-report', 'bills']) void qc.invalidateQueries({ queryKey: [k] });
+    for (const k of ['pos-open', 'tables-live', 'orders', 'order-detail', 'day-report', 'bills']) void qc.invalidateQueries({ queryKey: [k] });
   };
   const create = useMutation<{ data: Bill }, ApiError>({
     mutationFn: () =>
@@ -174,7 +174,7 @@ export function BillDialog({ target, onClose, onDone }: { target: BillTarget | n
             <legend className="field-label">{t('pos.discount')}</legend>
             <div className="flex flex-wrap gap-2">
               {(['none', 'percent', 'amount'] as const).map((k) => (
-                <button key={k} type="button" aria-pressed={disc.type === k} onClick={() => setDisc({ ...disc, type: k })} className={`rounded-full border px-4 py-2 text-sm font-semibold ${disc.type === k ? 'border-ink bg-ink text-paper' : 'border-line'}`}>
+                <button key={k} type="button" aria-pressed={disc.type === k} onClick={() => setDisc({ ...disc, type: k })} className={`rounded-full border px-4 py-2 text-sm font-semibold ${disc.type === k ? 'border-brand bg-brand text-white' : 'border-line'}`}>
                   {t(`pos.discountType.${k}`)}
                 </button>
               ))}
@@ -268,7 +268,7 @@ export function BillDialog({ target, onClose, onDone }: { target: BillTarget | n
                 <div key={i} className="flex flex-wrap items-center gap-2">
                   <div className="flex gap-1" role="radiogroup" aria-label={t('pos.payMode')}>
                     {MODES.map((m) => (
-                      <button key={m} type="button" role="radio" aria-checked={row.mode === m} onClick={() => setRows(rows.map((r, j) => (j === i ? { ...r, mode: m } : r)))} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${row.mode === m ? 'border-ink bg-ink text-paper' : 'border-line bg-surface'}`}>
+                      <button key={m} type="button" role="radio" aria-checked={row.mode === m} onClick={() => setRows(rows.map((r, j) => (j === i ? { ...r, mode: m } : r)))} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${row.mode === m ? 'border-brand bg-brand text-white' : 'border-line bg-surface'}`}>
                         {t(`pos.mode.${m}`)}
                       </button>
                     ))}

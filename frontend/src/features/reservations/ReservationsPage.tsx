@@ -200,7 +200,7 @@ function NewBookingDialog({ open, onClose, date: initialDate, tables, timezone }
             <legend className="field-label">{t('reservationsAdmin.sourceLabel')}</legend>
             <div className="flex gap-2">
               {(['phone', 'walk_in'] as const).map((s) => (
-                <label key={s} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border px-2 text-sm font-semibold ${form.source === s ? 'border-ink bg-ink text-paper' : 'border-line'}`}>
+                <label key={s} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border px-2 text-sm font-semibold ${form.source === s ? 'border-brand bg-brand text-white' : 'border-line'}`}>
                   <input type="radio" className="sr-only" checked={form.source === s} onChange={() => set('source', s)} />
                   {t(`reservationsAdmin.source.${s}`)}
                 </label>
@@ -224,7 +224,7 @@ function NewBookingDialog({ open, onClose, date: initialDate, tables, timezone }
                   aria-pressed={form.time === s.time}
                   disabled={blocked}
                   onClick={() => set('time', s.time)}
-                  className={`rounded-xl border px-2 py-2 text-left text-sm disabled:opacity-40 ${form.time === s.time ? 'border-ink bg-ink text-paper' : 'border-line'}`}
+                  className={`rounded-xl border px-2 py-2 text-left text-sm disabled:opacity-40 ${form.time === s.time ? 'border-brand bg-brand text-white' : 'border-line'}`}
                 >
                   <span className="block font-bold tabular-nums">{formatTime(s.time)}</span>
                   <span className="block text-xs opacity-80">
@@ -331,7 +331,7 @@ function BookingsTab({ timezone, enabled, onOpenSettings }: { timezone: string; 
       </div>
       <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t('reservationsAdmin.filter')}>
         {FILTERS.map((f) => (
-          <button key={f || 'all'} type="button" aria-pressed={status === f} onClick={() => setStatus(f)} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold ${status === f ? 'border-ink bg-ink text-paper' : 'border-line bg-surface'}`}>
+          <button key={f || 'all'} type="button" aria-pressed={status === f} onClick={() => setStatus(f)} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold ${status === f ? 'border-brand bg-brand text-white' : 'border-line bg-surface'}`}>
             {f === '' ? t('reservationsAdmin.all') : f === 'upcoming' ? t('reservationsAdmin.upcoming') : t(`site.res.status.${f}`)}
           </button>
         ))}
@@ -401,7 +401,7 @@ function SlotsEditor({ payload }: { payload: SettingsPayload }) {
       </div>
       <div className="flex gap-1 overflow-x-auto" role="tablist" aria-label={t('reservationsAdmin.slotsTitle')}>
         {DAYS.map((d) => (
-          <button key={d} type="button" role="tab" aria-selected={day === d} onClick={() => setDay(d)} className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold ${day === d ? 'bg-ink text-paper' : 'bg-ink/5'}`}>
+          <button key={d} type="button" role="tab" aria-selected={day === d} onClick={() => setDay(d)} className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold ${day === d ? 'bg-brand text-white' : 'bg-ink/5'}`}>
             {t(`days.${d}`)} <span className="opacity-70">({slots.filter((s) => s.day === d && s.is_active).length})</span>
           </button>
         ))}

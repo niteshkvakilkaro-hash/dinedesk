@@ -14,9 +14,9 @@
  */
 :root {
   --dd-ink: #14110f;
-  --dd-paper: #fbf8f3;
+  --dd-paper: #ffffff;
   --dd-surface: #ffffff;
-  --dd-line: #e7e1d8;
+  --dd-line: #ebe5dd;
   --dd-muted: #5f574e;
   --dd-brand: #c2410c;
   --dd-brand-strong: #9a3412;
@@ -33,13 +33,13 @@
   /* Accent hues for stat cards (blue, purple) next to success / brand. */
   --dd-sky: #0369a1;
   --dd-violet: #6d28d9;
-  /* Sidebar: follows the page in the classic palette, its own colour in the others. */
-  --dd-side: color-mix(in srgb, var(--dd-surface) 60%, transparent);
+  /* Sidebar: white like the page in the classic palette (orange for the open page), its own colour in the others. */
+  --dd-side: var(--dd-surface);
   --dd-side-ink: var(--dd-ink);
   --dd-side-muted: var(--dd-muted);
   --dd-side-heading: var(--dd-muted);
-  --dd-side-active: var(--dd-ink);
-  --dd-side-active-ink: var(--dd-paper);
+  --dd-side-active: var(--dd-brand);
+  --dd-side-active-ink: #ffffff;
   --dd-side-line: var(--dd-line);
   --dd-side-hover: color-mix(in srgb, var(--dd-ink) 6%, transparent);
   color-scheme: light;
@@ -131,6 +131,7 @@
   --dd-danger-soft: #3d1717;
   --dd-sky: #7dd3fc;
   --dd-violet: #c4b5fd;
+  --dd-side-active-ink: #1a0f08;
   color-scheme: dark;
 }
 /* Palettes in dark mode: the shared dark neutrals, the palette's accent and sidebar. */
@@ -259,7 +260,7 @@
 }
 
 @utility btn-primary {
-  @apply btn bg-ink text-paper hover:bg-ink/85;
+  @apply btn bg-brand text-white hover:bg-brand-strong;
 }
 
 @utility btn-brand {
@@ -297,7 +298,8 @@
 @layer components {
   /* Dark mode: the bright brand and status colours need dark text on them, not white. */
   :root[data-dd-theme='dark'] :is(.bg-brand, .bg-success, .bg-danger, .bg-warn).text-white,
-  :root[data-dd-theme='dark'] .btn-brand {
+  :root[data-dd-theme='dark'] .btn-brand,
+  :root[data-dd-theme='dark'] .btn-primary {
     color: #1a0f08;
   }
   .field-input[aria-invalid='true'] {
@@ -739,52 +741,22 @@ html:not([lang^='en']) [class*='tracking-'] {
 @media (prefers-reduced-motion: reduce) { .waiter-ping { animation: none; display: none; } }
 
 /*
- * Dashboard effects (decoration only; everything still reads and works with motion off).
- * dd-page-in: each page fades up when you open it. dd-lift: cards rise a little on hover.
- * dd-spot: a soft light follows the pointer (--mx/--my set by useSpotlight).
+ * Dashboard effects (flat: no gradients). dd-page-in: each page fades in when you open it
+ * (opacity only: a transform would shift fixed bars such as the POS cart while it runs).
+ * dd-lift: cards rise a little on hover.
  */
-/* Opacity only: a transform here would shift fixed bars (POS cart, dialogs) while it runs. */
 @keyframes dd-page-in { from { opacity: 0; } to { opacity: 1; } }
 .dd-page-in { animation: dd-page-in .35s ease-out both; }
 .dd-lift { transition: transform .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease, border-color .25s ease; }
 @media (hover: hover) {
-  .dd-lift:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -22px color-mix(in srgb, var(--dd-ink) 45%, transparent); border-color: color-mix(in srgb, var(--dd-brand) 35%, var(--dd-line)); }
+  .dd-lift:hover { transform: translateY(-2px); box-shadow: 0 14px 32px -20px color-mix(in srgb, var(--dd-ink) 40%, transparent); border-color: color-mix(in srgb, var(--dd-brand) 35%, var(--dd-line)); }
 }
-.dd-spot { position: relative; isolation: isolate; }
-.dd-spot::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s ease;
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--tint, var(--dd-brand)) 22%, transparent), transparent 70%);
-}
-.dd-spot:hover::before { opacity: 1; }
-
-/* Welcome banner: a soft wash of the brand colour (works in every palette and in dark mode), with slow drifting light. */
-.dd-hero {
-  position: relative; isolation: isolate; overflow: hidden;
-  background: linear-gradient(125deg, color-mix(in srgb, var(--dd-brand) 16%, var(--dd-surface)) 0%, var(--dd-surface) 55%, color-mix(in srgb, var(--dd-side-active) 14%, var(--dd-surface)) 100%);
-  border: 1px solid color-mix(in srgb, var(--dd-brand) 22%, var(--dd-line));
-  color: var(--dd-ink);
-}
-.dd-hero::after {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .6;
-  background-image: radial-gradient(color-mix(in srgb, var(--dd-ink) 14%, transparent) 1px, transparent 1px);
-  background-size: 18px 18px;
-  mask-image: linear-gradient(100deg, transparent 40%, #000 100%);
-}
-.dd-orb { position: absolute; z-index: -1; border-radius: 9999px; filter: blur(48px); pointer-events: none; animation: dd-orb 14s ease-in-out infinite alternate; }
-@keyframes dd-orb { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-40px, 24px, 0) scale(1.15); } }
-.dd-glass { background: color-mix(in srgb, var(--dd-surface) 70%, transparent); border: 1px solid color-mix(in srgb, var(--dd-ink) 10%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-
-/* Sidebar: a soft glow at the top, and the open page gets an accent bar and a halo. */
-.dd-side-glow { background-image: radial-gradient(420px 260px at 0% 0%, color-mix(in srgb, var(--dd-side-active) 16%, transparent), transparent 70%); }
-.dd-nav-active { box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--dd-side-active) 80%, transparent); }
+/* The open page in the sidebar: a short orange bar on its left edge. */
 .dd-nav-active::before { content: ''; position: absolute; left: -12px; top: 22%; bottom: 22%; width: 4px; border-radius: 0 4px 4px 0; background: var(--dd-side-active); }
 .dd-nav-link { transition: background-color .2s ease, color .2s ease, transform .2s ease; }
 @media (hover: hover) { .dd-nav-link:not(.dd-nav-active):hover { transform: translateX(3px); } }
 
-/* Header: a thin brand line along the top. */
-.dd-topline { position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, transparent, var(--dd-brand), var(--dd-side-active), transparent); opacity: .8; }
-
 @media (prefers-reduced-motion: reduce) {
-  .dd-page-in, .dd-orb { animation: none; }
+  .dd-page-in { animation: none; }
   .dd-lift:hover, .dd-nav-link:hover { transform: none !important; }
 }

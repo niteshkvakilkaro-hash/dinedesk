@@ -228,10 +228,11 @@ class Billing
      * (the change is given back and only the bill amount is recorded); other modes may not.
      *
      * @param  list<array{mode: string, amount: float|string, reference?: ?string}>  $payments
+     * @param  bool  $handedOver  the food has already gone to the guest (an offline sale synced later)
      */
-    public function pay(Invoice $invoice, array $payments, ?User $by): Invoice
+    public function pay(Invoice $invoice, array $payments, ?User $by, bool $handedOver = false): Invoice
     {
-        return DB::transaction(function () use ($invoice, $payments, $by) {
+        return DB::transaction(function () use ($invoice, $payments, $by, $handedOver) {
             $invoice = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
             if ($invoice->status !== 'unpaid') {
                 throw new ApiException($invoice->status === 'paid' ? 'This bill is already paid.' : 'This bill was cancelled.', 422, 'not_payable');
@@ -266,7 +267,7 @@ class Billing
                 }
             }
             $this->refreshPaid($invoice);
-            $this->settle($invoice, $by);
+            $this->settle($invoice, $by, $handedOver);
 
             return $invoice->fresh(['lines', 'payments', 'orders']);
         });
@@ -287,8 +288,13 @@ class Billing
         return $invoice->fresh();
     }
 
-    /** Fully paid: orders completed and paid, the table's bill closed and the table marked for cleaning. */
-    private function settle(Invoice $invoice, ?User $by): void
+    /**
+     * Fully paid: orders marked paid; the table's bill closed and the table marked for cleaning.
+     * A table's orders are completed with its bill. A takeaway or delivery paid at the counter
+     * before its food is ready stays on the kitchen screen and the Orders board, and is
+     * completed when it is handed over; one that is already ready is completed now.
+     */
+    private function settle(Invoice $invoice, ?User $by, bool $handedOver = false): void
     {
         if ($invoice->status !== 'paid') {
             return;
@@ -298,7 +304,8 @@ class Billing
             if ($order->payment_status !== 'paid') {
                 $changes['payment_status'] = 'paid';
             }
-            if ($order->status !== 'completed') {
+            $handOver = $handedOver || $invoice->table_session_id || $order->table_session_id || in_array($order->status, ['ready', 'out_for_delivery'], true);
+            if ($order->status !== 'completed' && $handOver) {
                 $changes['status'] = 'completed';
             }
             if ($changes) {

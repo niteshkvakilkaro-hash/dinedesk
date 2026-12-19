@@ -175,7 +175,7 @@ export function FloorView({ tables }: { tables: LiveTable[] }) {
       {areas.length > 0 && (
         <div className="flex gap-2 overflow-x-auto" role="group" aria-label={t('tablesAdmin.area')}>
           {['', ...areas].map((a) => (
-            <button key={a || 'all'} type="button" aria-pressed={area === a} onClick={() => setArea(a)} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold ${area === a ? 'border-ink bg-ink text-paper' : 'border-line bg-surface'}`}>
+            <button key={a || 'all'} type="button" aria-pressed={area === a} onClick={() => setArea(a)} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold ${area === a ? 'border-brand bg-brand text-white' : 'border-line bg-surface'}`}>
               {a || t('reservationsAdmin.all')}
             </button>
           ))}

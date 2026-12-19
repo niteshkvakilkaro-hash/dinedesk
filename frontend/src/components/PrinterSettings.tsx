@@ -32,7 +32,7 @@ export function PrinterButton({ business, className = 'btn-ghost !min-h-10 text-
             <legend className="field-label">{t('print.paper')}</legend>
             <div className="flex gap-2">
               {([58, 80] as const).map((w) => (
-                <label key={w} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border font-semibold ${prefs.width === w ? 'border-ink bg-ink text-paper' : 'border-line'}`}>
+                <label key={w} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border font-semibold ${prefs.width === w ? 'border-brand bg-brand text-white' : 'border-line'}`}>
                   <input type="radio" name="paper" className="sr-only" checked={prefs.width === w} onChange={() => setPrinterPrefs({ width: w })} />
                   {w} mm
                 </label>

@@ -133,7 +133,7 @@ function BillDialog({ sessionId, onClose }: { sessionId: number | null; onClose:
               <legend className="field-label">{t('tablesAdmin.paidBy')}</legend>
               <div className="flex flex-wrap gap-2">
                 {PAYMENT_MODES.map((m) => (
-                  <label key={m} className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold ${mode === m ? 'border-ink bg-ink text-paper' : 'border-line'}`}>
+                  <label key={m} className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold ${mode === m ? 'border-brand bg-brand text-white' : 'border-line'}`}>
                     <input type="radio" className="sr-only" checked={mode === m} onChange={() => setMode(m)} />
                     {t(`tablesAdmin.mode.${m}`)}
                   </label>

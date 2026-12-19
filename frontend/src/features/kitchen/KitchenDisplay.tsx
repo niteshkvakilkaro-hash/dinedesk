@@ -246,13 +246,13 @@ export default function KitchenDisplay() {
   const iconBtn = 'inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#2a2520] bg-[#171411] hover:bg-[#221e1a]';
 
   return (
-    <div className="min-h-screen bg-[#0d0b09] bg-[radial-gradient(1200px_500px_at_50%_-200px,rgba(245,158,11,.08),transparent)] text-[#f5f1ec]">
+    <div className="min-h-screen bg-[#0d0b09] text-[#f5f1ec]">
       <header className="sticky top-0 z-10 border-b border-[#221e1a] bg-[#0d0b09]/90 px-4 py-3 backdrop-blur">
         <div className="flex flex-wrap items-center gap-3">
           <Link to="/dashboard" className={iconBtn} aria-label={t('kds.back')}>
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </Link>
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-[#f59e0b] to-[#ea580c] text-[#1c1206] shadow-lg shadow-orange-900/40" aria-hidden="true">
+          <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#ea580c] text-white" aria-hidden="true">
             <ChefHat className="h-6 w-6" />
           </span>
           <div className="min-w-0">

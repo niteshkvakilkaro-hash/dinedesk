@@ -48,6 +48,8 @@ class OrderPresenter
             'customer_email' => $o->customer_email,
             'address_full' => $o->address,
             // Delivery orders: the rider taking it (staff only; guests see a first name and position).
+            'bill' => $this->bill($o),
+            'on_table' => $o->table_session_id !== null,
             'rider' => $o->rider_id ? ['id' => $o->rider_id, 'name' => $o->rider?->name, 'assigned_at' => $o->rider_assigned_at?->toIso8601String()] : null,
             'events' => $o->events->map(fn ($e) => ['status' => $e->status, 'note' => $e->note, 'at' => $e->created_at->toIso8601String()])->values(),
             'next' => array_values(array_filter(
@@ -91,7 +93,17 @@ class OrderPresenter
             'placed_at' => $o->placed_at->toIso8601String(),
             'table_label' => $o->table_label,
             'rider_name' => $o->rider_id && $o->relationLoaded('rider') ? $o->rider?->name : null,
+            'bill' => $this->bill($o),
+            'on_table' => $o->table_session_id !== null,
         ];
+    }
+
+    /** The order's current (not voided) bill: id, number and whether it is paid. */
+    private function bill(Order $o): ?array
+    {
+        $bill = $o->invoices->where('status', '!=', 'void')->sortByDesc('id')->first();
+
+        return $bill ? ['id' => $bill->id, 'number' => $bill->number, 'status' => $bill->status] : null;
     }
 
     private function line($i): array

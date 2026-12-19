@@ -4,6 +4,7 @@ namespace Tests\Feature\Operations;
 
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Billing\Services\Billing;
+use App\Modules\Kitchen\Models\Kot;
 use App\Modules\Ordering\Models\Order;
 use App\Modules\Tables\Models\DiningTable;
 use App\Modules\Tables\Models\TableSession;
@@ -23,6 +24,19 @@ class BillingTest extends OperationsTestCase
         return $this->actingAsUser($this->cashier)->postJson("/api/v1/tenant/bills/{$id}/pay", ['payments' => $payments]);
     }
 
+    public function test_paying_for_a_ready_takeaway_hands_it_over(): void
+    {
+        $orderId = $this->posOrder([$this->naan()])->json('data.id');
+        $kot = $this->asTenant(fn () => Kot::where('order_id', $orderId)->value('id'));
+        $this->actingAsUser($this->ownerOf($this->tenant))->postJson("/api/v1/tenant/kitchen/tickets/{$kot}/status", ['status' => 'ready'])->assertOk();
+
+        $id = $this->bill(['order_ids' => [$orderId]])->assertCreated()->json('data.id');
+        $this->actingAsUser($this->cashier)->getJson("/api/v1/tenant/orders/{$orderId}")->assertJsonPath('data.bill.status', 'unpaid');
+        $this->pay($id, [['mode' => 'upi', 'amount' => 73, 'reference' => 'UTR1']])->assertOk()->assertJsonPath('data.status', 'paid');
+        $order = $this->asTenant(fn () => Order::find($orderId));
+        $this->assertSame(['completed', 'paid'], [$order->status, $order->payment_status]);
+    }
+
     public function test_takeaway_bill_with_cash_change_and_numbering(): void
     {
         $orderId = $this->posOrder([$this->naan(2)])->json('data.id');
@@ -39,8 +53,12 @@ class BillingTest extends OperationsTestCase
         // ₹200 cash: ₹64 change; only ₹136 is recorded.
         $this->pay($id, [['mode' => 'cash', 'amount' => 200]])->assertOk()->assertJsonPath('data.status', 'paid')->assertJsonPath('data.payments.0.amount', '136.00');
         $this->pay($id, [['mode' => 'cash', 'amount' => 1]])->assertStatus(422)->assertJsonPath('meta.code', 'not_payable');
+        // Paid at the counter before the food is ready: paid, still with the kitchen, and the Orders list shows the bill.
         $order = $this->asTenant(fn () => Order::find($orderId));
-        $this->assertSame(['completed', 'paid'], [$order->status, $order->payment_status]);
+        $this->assertSame(['confirmed', 'paid'], [$order->status, $order->payment_status]);
+        $this->assertSame('new', $this->asTenant(fn () => Kot::where('order_id', $orderId)->value('status')));
+        $this->actingAsUser($this->cashier)->getJson('/api/v1/tenant/orders')->assertOk()
+            ->assertJsonPath('data.0.bill.number', 'INV/2026-27/0001')->assertJsonPath('data.0.bill.status', 'paid')->assertJsonPath('data.0.on_table', false);
 
         $next = $this->posOrder([$this->naan()])->json('data.id');
         $this->bill(['order_ids' => [$next]])->assertJsonPath('data.number', 'INV/2026-27/0002');

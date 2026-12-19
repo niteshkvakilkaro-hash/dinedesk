@@ -184,7 +184,7 @@ function FeedbackTab() {
           <p className="text-3xl font-extrabold tabular-nums">{s.average ?? '—'}</p>
           <div className="text-sm text-muted">{t('customers.feedbackSummary', { count: s.count, published: s.published })}</div>
           <div className="ml-auto flex gap-1">
-            {[null, 5, 4, 3, 2, 1].map((r) => <button key={r ?? 'all'} type="button" aria-pressed={rating === r} onClick={() => setRating(r)} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${rating === r ? 'border-ink bg-ink text-paper' : 'border-line'}`}>{r ? `${r}★ (${s.by_rating[r] ?? 0})` : t('reservationsAdmin.all')}</button>)}
+            {[null, 5, 4, 3, 2, 1].map((r) => <button key={r ?? 'all'} type="button" aria-pressed={rating === r} onClick={() => setRating(r)} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${rating === r ? 'border-brand bg-brand text-white' : 'border-line'}`}>{r ? `${r}★ (${s.by_rating[r] ?? 0})` : t('reservationsAdmin.all')}</button>)}
           </div>
         </div>
       )}
