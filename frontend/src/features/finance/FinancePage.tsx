@@ -8,6 +8,7 @@ import { Plus, Trash2, Wallet } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 import { useThemeColors } from '@/lib/adminTheme';
+import { FyChips } from '@/components/FyChips';
 import { Alert, Dialog, EmptyState, ErrorState, Field, SkeletonRows, Spinner, toast } from '@/components/ui';
 
 const CATEGORIES = ['rent', 'salaries', 'utilities', 'gas', 'supplies', 'marketing', 'maintenance', 'other'] as const;
@@ -88,6 +89,7 @@ function PnlTab() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2">
+        <FyChips today={today()} range={range} onPick={setRange} />
         <input type="date" className="field-input !w-auto !py-1.5" aria-label={t('reports.from')} max={range.to} value={range.from} onChange={(e) => e.target.value && setRange({ ...range, from: e.target.value })} />
         <span className="text-muted">–</span>
         <input type="date" className="field-input !w-auto !py-1.5" aria-label={t('reports.to')} min={range.from} max={today()} value={range.to} onChange={(e) => e.target.value && setRange({ ...range, to: e.target.value })} />

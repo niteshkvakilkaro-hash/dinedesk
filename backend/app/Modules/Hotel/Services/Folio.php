@@ -14,7 +14,6 @@ use App\Modules\Hotel\Models\RoomBooking;
 use App\Modules\Ordering\Models\Order;
 use App\Modules\Ordering\Support\Money;
 use App\Modules\Tenancy\Models\Tenant;
-use App\Modules\Website\Services\SiteContent;
 use App\Support\ApiException;
 use Carbon\CarbonImmutable;
 
@@ -265,22 +264,15 @@ class Folio
         $gross = $taxable + $cgst + $sgst + $fees;
         // The folio total is what the guest paid: the bill keeps it to the paisa (no round-off).
         [$fy, $now, $date] = $this->billing->periods($tenant);
-        $seq = (int) Invoice::where('financial_year', $fy)->lockForUpdate()->max('sequence') + 1;
-        $c = app(SiteContent::class)->get();
+        [$seq, $number] = $this->billing->nextNumber($fy);
         $invoice = Invoice::create([
-            'number' => sprintf('INV/%s/%04d', $fy, $seq),
+            'number' => $number,
             'financial_year' => $fy,
             'sequence' => $seq,
             'room_booking_id' => $b->id,
             'kind' => $tenant->gstin ? 'tax_invoice' : 'bill',
             'status' => 'paid',
-            'seller' => [
-                'name' => $tenant->name,
-                'address' => implode(', ', array_filter([$c['contact']['address'] ?? null, $tenant->city])),
-                'gstin' => $tenant->gstin,
-                'fssai' => $c['legal']['fssai'] ?? null,
-                'phone' => $c['contact']['phone'] ?? null,
-            ],
+            'seller' => $this->billing->seller($tenant),
             'buyer' => [
                 'name' => trim((string) ($buyer['name'] ?? '')) ?: ($b->company ?: $b->name),
                 'phone' => $b->phone,

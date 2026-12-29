@@ -149,10 +149,12 @@ export interface ReceiptBill {
   number: string;
   kind: 'tax_invoice' | 'bill';
   status: string;
-  seller: { name: string; address: string; gstin: string | null; fssai: string | null; phone: string | null };
+  seller: { name: string; address: string; gstin: string | null; fssai: string | null; phone: string | null; header_note?: string | null; footer_note?: string | null; terms?: string | null };
   buyer: { name: string | null; phone: string | null; gstin: string | null } | null;
   table: string | null;
   orders: { number: number }[];
+  /** Given back on credit notes. */
+  credited?: string;
   lines: { description: string; quantity: number; unit_price: string; total: string; tax_rate: string }[];
   items_total: string;
   discount: string;
@@ -174,7 +176,8 @@ export interface ReceiptBill {
 const rs = (v: string | number) => Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Customer receipt: the same figures as the GST invoice PDF, on a roll. */
-export function receiptSlip(b: ReceiptBill, t: T, lang: string) {
+/** @param copy which print this is: 2 and later are marked DUPLICATE */
+export function receiptSlip(b: ReceiptBill, t: T, lang: string, copy = 1) {
   const s = b.seller;
   const row = (label: string, value: string, cls = '') => `<tr class="${cls}"><td>${esc(label)}</td><td class="n">${esc(value)}</td></tr>`;
   const lines = b.lines
@@ -182,7 +185,8 @@ export function receiptSlip(b: ReceiptBill, t: T, lang: string) {
     .join('');
   const half = (Number(b.lines[0]?.tax_rate ?? 0) / 2).toString();
   const sameRate = b.lines.every((l) => l.tax_rate === b.lines[0]?.tax_rate);
-  return `<div class="c big">${esc(s.name)}</div>
+  return `${copy > 1 ? `<div class="c b">*** ${esc(t('print.duplicate'))} ***</div>` : ''}<div class="c big">${esc(s.name)}</div>
+${s.header_note ? `<div class="c sm">${esc(s.header_note)}</div>` : ''}
 ${s.address ? `<div class="c sm">${esc(s.address)}</div>` : ''}${s.phone ? `<div class="c sm">${esc(t('print.phone'))}: ${esc(s.phone)}</div>` : ''}
 ${s.gstin ? `<div class="c sm">GSTIN: ${esc(s.gstin)}</div>` : ''}${s.fssai ? `<div class="c sm">FSSAI: ${esc(s.fssai)}</div>` : ''}
 <hr><div class="c b">${esc(b.kind === 'tax_invoice' ? t('pos.taxInvoice') : t('pos.bill'))}</div>
@@ -193,6 +197,7 @@ ${b.buyer && (b.buyer.name || b.buyer.gstin) ? `<div class="sm">${esc(t('print.b
 <hr><table>${row(t('print.total'), `₹${rs(b.total)}`, 'big')}</table>
 <div class="sm">${esc(b.amount_in_words)}</div>
 ${b.payments.length ? `<hr><table>${b.payments.map((p) => row(`${t(`pos.mode.${p.mode}`)}${p.reference ? ` · ${p.reference}` : ''}`, rs(p.amount))).join('')}${Number(b.due) > 0 ? row(t('print.due'), rs(b.due), 'b') : ''}</table>` : ''}
+${Number(b.credited ?? 0) > 0 ? `<table>${row(t('print.refunded'), `−${rs(b.credited ?? 0)}`, 'b')}</table>` : ''}
 ${b.status === 'void' ? `<hr><div class="c big">${esc(t('print.void'))}</div>` : ''}
-<hr><div class="c">${esc(t('print.thanks'))}</div>`;
+<hr><div class="c">${esc(s.footer_note || t('print.thanks'))}</div>${s.terms ? `<div class="sm">${esc(s.terms)}</div>` : ''}`;
 }

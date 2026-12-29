@@ -1,7 +1,7 @@
 import {
   BedDouble, BellRing, Building2, CalendarClock, CalendarDays, CalendarRange, ChefHat, ClipboardList, Contact, CookingPot, CreditCard, Download, FileSpreadsheet, Gift, Globe, Globe2,
   Hotel, ImageIcon, Images, IndianRupee, Languages, LayoutDashboard, LineChart, Megaphone, MessageCircle, MessageSquareHeart, Network, Package, PartyPopper, Percent, Printer,
-  QrCode, ReceiptText, Repeat, Settings, Settings2, Smartphone, Sparkles, Star, Store, Tag, Timer, Truck, UserCheck, UserRound, Users, UtensilsCrossed, Vibrate, Wallet, WifiOff, Workflow, Bike, MapPin, Bell, Navigation,
+  QrCode, Receipt, ReceiptText, Repeat, Undo2, Lock, Settings, Settings2, Smartphone, Sparkles, Star, Store, Tag, Timer, Truck, UserCheck, UserRound, Users, UtensilsCrossed, Vibrate, Wallet, WifiOff, Workflow, Bike, MapPin, Bell, Navigation,
 } from 'lucide-react';
 import type { Session } from '@/types';
 
@@ -111,6 +111,7 @@ export const NAV: { key: NavGroupKey; items: NavDef[] }[] = [
   {
     key: 'money',
     items: [
+      { to: '/dashboard/bills', label: 'bills', icon: Receipt, show: (a) => a.pos },
       { to: '/dashboard/reports', label: 'reports', icon: LineChart, show: (a) => a.reports },
       { to: '/dashboard/finance', label: 'finance', icon: Wallet, show: (a) => a.reports },
       { to: '/dashboard/inventory', label: 'inventory', icon: Package, show: (a) => a.inventory },
@@ -189,6 +190,10 @@ export const DESTINATIONS: Destination[] = [
   item('campaigns', '/dashboard/marketing?tab=campaigns', MessageCircle, 'customers', (a) => a.coupons),
   item('automations', '/dashboard/marketing?tab=automations', Workflow, 'customers', (a) => a.coupons),
   // Money
+  page('bills', '/dashboard/bills', Receipt, 'money', (a) => a.pos),
+  item('creditNotes', '/dashboard/bills?tab=notes', Undo2, 'money', (a) => a.pos),
+  item('yearClose', '/dashboard/bills?tab=years', Lock, 'money', (a) => a.pos && a.reports),
+  item('billSettings', '/dashboard/bills?tab=settings', Receipt, 'money', (a) => a.pos && a.billing),
   page('reports', '/dashboard/reports', LineChart, 'money', (a) => a.reports),
   item('dailySummary', '/dashboard/reports?open=daily-summary', BellRing, 'money', (a) => a.reports),
   item('gst', '/dashboard/reports?open=gst', FileSpreadsheet, 'money', (a) => a.reports),
@@ -238,7 +243,7 @@ export function destinationsFor(access: Access) {
 /** Cards on the Settings page, in sections. Each card reuses its search entry (title and description). */
 export const SETTINGS_SECTIONS: { key: 'account' | 'business' | 'people' | 'tools'; ids: string[] }[] = [
   { key: 'account', ids: ['account', 'deviceAlerts'] },
-  { key: 'business', ids: ['business', 'ordering', 'payments', 'billing', 'domains', 'branches', 'referral', 'dataExport'] },
+  { key: 'business', ids: ['business', 'ordering', 'payments', 'billSettings', 'billing', 'domains', 'branches', 'referral', 'dataExport'] },
   { key: 'people', ids: ['team', 'rota'] },
   { key: 'tools', ids: ['tableQr', 'printers', 'menuLanguages', 'dailySummary', 'calendarSync', 'alerts'] },
 ];

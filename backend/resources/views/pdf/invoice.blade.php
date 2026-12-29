@@ -21,6 +21,10 @@
   .grand td { font-size: 12px; font-weight: bold; border-top: 1.5px solid #14110f; padding-top: 6px; }
   .box { border: 1px solid #ccc; padding: 6px 8px; }
   .foot { margin-top: 14px; font-size: 8.5px; color: #555; }
+  .dup { float: right; border: 1.5px solid #c2410c; color: #c2410c; padding: 2px 8px; font-weight: bold; letter-spacing: 2px; font-size: 10px; }
+  .logo { max-height: 46px; max-width: 140px; margin-bottom: 4px; }
+  .thanks { margin-top: 12px; text-align: center; font-size: 10.5px; font-weight: bold; }
+  .terms { margin-top: 8px; font-size: 8.5px; color: #444; white-space: pre-line; }
 </style>
 </head>
 <body>
@@ -30,14 +34,17 @@
 <table class="head">
   <tr>
     <td style="width:60%">
+      @if ($logo)<img class="logo" src="{{ $logo }}" alt=""><br>@endif
       <h1>{{ $invoice->kind === 'tax_invoice' ? 'TAX INVOICE' : 'BILL' }}</h1>
       <h2 style="margin-top:6px">{{ $invoice->seller['name'] }}</h2>
+      @if (! empty($invoice->seller['header_note']))<div class="muted">{{ $invoice->seller['header_note'] }}</div>@endif
       @if ($invoice->seller['address'])<div>{{ $invoice->seller['address'] }}</div>@endif
       @if ($invoice->seller['phone'])<div>Phone: {{ $invoice->seller['phone'] }}</div>@endif
       @if ($invoice->seller['gstin'])<div><strong>GSTIN:</strong> {{ $invoice->seller['gstin'] }}</div>@endif
-      @if ($invoice->seller['fssai'])<div>FSSAI Lic. No.: {{ $invoice->seller['fssai'] }}</div>@endif
+      @if (! empty($invoice->seller['fssai']))<div>FSSAI Lic. No.: {{ $invoice->seller['fssai'] }}</div>@endif
     </td>
     <td class="r">
+      @if ($duplicate)<div class="dup">DUPLICATE</div><div style="clear:both"></div>@endif
       <div><strong>{{ $invoice->kind === 'tax_invoice' ? 'Invoice' : 'Bill' }} no.:</strong> {{ $invoice->number }}</div>
       <div><strong>Date:</strong> {{ $issued }}</div>
       @if ($table)<div><strong>Table:</strong> {{ $table }}</div>@endif
@@ -105,15 +112,20 @@
   @if ($invoice->status === 'unpaid')
     <tr><td><strong>Due</strong></td><td class="r"><strong>₹{{ $money((float) $invoice->total - (float) $invoice->paid) }}</strong></td></tr>
   @endif
+  @if ((float) $invoice->credited > 0)
+    <tr><td style="color:#b42318">Refunded (credit note{{ count($notes) > 1 ? 's' : '' }} {{ implode(', ', $notes) }})</td><td class="r" style="color:#b42318">− {{ $money($invoice->credited) }}</td></tr>
+  @endif
   @if ($invoice->status === 'void')
     <tr><td colspan="2" style="color:#b42318"><strong>CANCELLED</strong> — {{ $invoice->void_reason }}</td></tr>
   @endif
 </table>
 
+@if (! empty($invoice->seller['footer_note']))<div class="thanks">{{ $invoice->seller['footer_note'] }}</div>@endif
+@if (! empty($invoice->seller['terms']))<div class="terms"><strong>Terms:</strong> {{ $invoice->seller['terms'] }}</div>@endif
 <div class="foot">
   @if ($invoice->prices_include_tax)Menu prices include GST; the GST shown is the part of the price that is tax.<br>@endif
   @if ($invoice->kind === 'bill')This business has not added a GSTIN, so this is a bill, not a tax invoice.<br>@endif
-  Computer-generated {{ $invoice->kind === 'tax_invoice' ? 'invoice' : 'bill' }}; no signature required. Thank you for dining with us.
+  Computer-generated {{ $invoice->kind === 'tax_invoice' ? 'invoice' : 'bill' }}; no signature required.@if (empty($invoice->seller['footer_note'])) Thank you for dining with us.@endif
 </div>
 </body>
 </html>

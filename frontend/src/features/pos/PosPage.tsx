@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { BarChart3, Minus, Plus, ReceiptText, Send, ShoppingBag, Trash2, UtensilsCrossed } from 'lucide-react';
+import { BarChart3, ChevronDown, Keyboard, Minus, Plus, ReceiptText, Send, ShoppingBag, Trash2, UtensilsCrossed } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import { formatMoney as formatINR } from '@/lib/format';
 import { useCan, useFeature, useSession } from '@/hooks/useSession';
@@ -191,7 +191,7 @@ function Ticket({ lines, setLines, onBill, online, tenant, pack }: { lines: Tick
         <button type="button" className="btn-outline" disabled={!lines.length || place.isPending || (type === 'dine_in' && !tableId) || !online} title={online ? undefined : t('pos.offline.kotNeedsNet')} onClick={() => place.mutate('kot')}>
           <Send className="h-4 w-4" aria-hidden="true" /> {t('pos.sendKot')}
         </button>
-        <button type="button" className="btn-primary" disabled={!lines.length || place.isPending || type === 'dine_in'} onClick={() => (online ? place.mutate('charge') : setOfflineCharge(true))} title={type === 'dine_in' ? t('pos.chargeTableHint') : undefined}>
+        <button type="button" className="btn-primary" data-f9 aria-keyshortcuts="F9" disabled={!lines.length || place.isPending || type === 'dine_in'} onClick={() => (online ? place.mutate('charge') : setOfflineCharge(true))} title={type === 'dine_in' ? t('pos.chargeTableHint') : undefined}>
           {place.isPending ? <Spinner /> : t('pos.charge')}
         </button>
       </div>
@@ -297,6 +297,29 @@ export default function PosPage() {
   const [tab, setTab] = useState<'new' | 'open'>('new');
   const [lines, setLines] = useState<TicketLine[]>([]);
   const [billing, setBilling] = useState<BillTarget | null>(null);
+  // Phones: the ticket is a sheet that slides up from the bottom bar.
+  const [sheet, setSheet] = useState(false);
+  const itemCount = lines.reduce((n, l) => n + l.quantity, 0);
+  const subtotal = lines.reduce((n, l) => n + l.unit * l.quantity, 0);
+  useEffect(() => {
+    if (!lines.length) setSheet(false);
+  }, [lines.length]);
+  // Counter keys: F2 new bill (back to the menu search), F9 charge the ticket (the bill dialog takes F9 while open).
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      if (billing) return;
+      if (ev.key === 'F2') {
+        ev.preventDefault();
+        setTab('new');
+        setTimeout(() => document.querySelector<HTMLInputElement>('[data-pos-search]')?.focus(), 0);
+      } else if (ev.key === 'F9') {
+        ev.preventDefault();
+        document.querySelector<HTMLButtonElement>('[data-pos-ticket] [data-f9]:not(:disabled)')?.click();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [billing]);
   const add = (l: TicketLine) => {
     const found = lines.find((x) => x.key === l.key);
     setLines(found ? lines.map((x) => (x.key === l.key ? { ...x, quantity: Math.min(50, x.quantity + l.quantity) } : x)) : [...lines, l]);
@@ -322,6 +345,12 @@ export default function PosPage() {
               {t('pos.openBills')} {openCount > 0 && <span className="ml-1 rounded-full bg-brand px-1.5 text-xs text-white">{openCount}</span>}
             </button>
           </div>
+          <span className="hidden items-center gap-1.5 text-xs text-muted xl:inline-flex" title={t('pos.keys.title')}>
+            <Keyboard className="h-4 w-4" aria-hidden="true" />
+            <kbd className="rounded border border-line px-1.5 font-semibold">F2</kbd> {t('pos.keys.new')}
+            <kbd className="rounded border border-line px-1.5 font-semibold">F9</kbd> {t('pos.keys.pay')}
+            <kbd className="rounded border border-line px-1.5 font-semibold">Esc</kbd> {t('pos.keys.close')}
+          </span>
           <PrinterButton business={session.data?.tenant?.name ?? ''} />
           <Link to="/dashboard/day-end" className="btn-ghost !min-h-10 text-sm">
             <BarChart3 className="h-4 w-4" aria-hidden="true" /> {t('pos.dayEnd')}
@@ -334,13 +363,37 @@ export default function PosPage() {
       {tab === 'new' ? (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_380px]">
           <div>{menu.isLoading ? <SkeletonRows rows={6} /> : menu.data ? <MenuPicker menu={menu.data} onAdd={add} /> : <ErrorState message={(menu.error as Error | null)?.message} onRetry={() => void menu.refetch()} />}</div>
-          <div className="lg:sticky lg:top-24 lg:self-start">
-            <Ticket lines={lines} setLines={setLines} onBill={setBilling} online={sync.online} tenant={canPos ? tenant : undefined} pack={pack.data} />
+          {sheet && <button type="button" className="fixed inset-0 z-40 bg-black/40 lg:hidden" aria-label={t('common.close')} onClick={() => setSheet(false)} />}
+          <div
+            data-pos-ticket
+            className={`lg:sticky lg:top-24 lg:self-start max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-50 max-lg:max-h-[88vh] max-lg:overflow-y-auto max-lg:rounded-t-3xl max-lg:bg-surface max-lg:pb-[env(safe-area-inset-bottom)] max-lg:shadow-2xl ${sheet ? '' : 'max-lg:hidden'}`}
+            role={sheet ? 'dialog' : undefined}
+            aria-label={sheet ? t('pos.cart') : undefined}
+          >
+            <div className="flex items-center justify-between px-4 pt-3 lg:hidden">
+              <span className="mx-auto h-1.5 w-10 rounded-full bg-line" aria-hidden="true" />
+              <button type="button" className="btn-ghost !min-h-9 !px-2" onClick={() => setSheet(false)} aria-label={t('common.close')}>
+                <ChevronDown className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            <Ticket lines={lines} setLines={setLines} onBill={(x) => { setSheet(false); setBilling(x); }} online={sync.online} tenant={canPos ? tenant : undefined} pack={pack.data} />
           </div>
         </div>
       ) : (
         <OpenBillsList onBill={setBilling} />
       )}
+      {tab === 'new' && !sheet && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.08)] lg:hidden">
+          <button type="button" className="btn-primary w-full justify-between" onClick={() => setSheet(true)} disabled={!itemCount}>
+            <span className="flex items-center gap-2">
+              <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+              {itemCount ? t('pos.itemsCount', { count: itemCount }) : t('pos.empty')}
+            </span>
+            <span className="tabular-nums">{itemCount ? `${formatINR(subtotal)} · ${t('pos.viewCart')}` : ''}</span>
+          </button>
+        </div>
+      )}
+      {tab === 'new' && <div className="h-20 lg:hidden" aria-hidden="true" />}
       <BillDialog target={billing} onClose={() => setBilling(null)} />
     </div>
   );

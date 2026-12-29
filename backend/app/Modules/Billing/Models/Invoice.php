@@ -17,7 +17,7 @@ class Invoice extends Model
 
     protected $fillable = [
         'tenant_id', 'number', 'financial_year', 'sequence', 'table_session_id', 'room_booking_id', 'kind', 'status', 'seller', 'buyer',
-        'items_total', 'discount', 'discount_reason', 'taxable_value', 'cgst', 'sgst', 'charges', 'round_off', 'total', 'paid',
+        'items_total', 'discount', 'discount_reason', 'taxable_value', 'cgst', 'sgst', 'charges', 'round_off', 'total', 'paid', 'credited', 'print_count',
         'prices_include_tax', 'void_reason', 'created_by', 'issued_at', 'business_date',
     ];
 
@@ -35,6 +35,8 @@ class Invoice extends Model
             'round_off' => 'decimal:2',
             'total' => 'decimal:2',
             'paid' => 'decimal:2',
+            'credited' => 'decimal:2',
+            'print_count' => 'integer',
             'prices_include_tax' => 'boolean',
             'issued_at' => 'datetime',
             'business_date' => 'date:Y-m-d',
@@ -60,6 +62,11 @@ class Invoice extends Model
     public function orders(): BelongsToMany
     {
         return $this->belongsToMany(Order::class, 'invoice_order')->orderBy('orders.id');
+    }
+
+    public function creditNotes(): HasMany
+    {
+        return $this->hasMany(CreditNote::class)->orderBy('id');
     }
 
     public function session(): BelongsTo

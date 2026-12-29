@@ -7,6 +7,7 @@ import { BellRing, Download, LineChart } from 'lucide-react';
 import { api, downloadFile } from '@/lib/api';
 import { GstPanel } from './GstPanel';
 import { DailySummaryDialog } from './DailySummaryDialog';
+import { FyChips } from '@/components/FyChips';
 import { scrollToSection, useOpenParam } from '@/lib/urlParams';
 import { formatMoney } from '@/lib/format';
 import { ErrorState, SkeletonRows, toast } from '@/components/ui';
@@ -120,8 +121,9 @@ export default function ReportsPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {PRESETS.map((d) => (
-            <button key={d} type="button" aria-pressed={range.from === shiftDate(today, -(d - 1)) && range.to === today} onClick={() => setRange({ from: shiftDate(today, -(d - 1)), to: today })} className="rounded-full border border-line px-3.5 py-1.5 text-sm font-semibold aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper">{t('reports.lastDays', { count: d })}</button>
+            <button key={d} type="button" aria-pressed={range.from === shiftDate(today, -(d - 1)) && range.to === today} onClick={() => setRange({ from: shiftDate(today, -(d - 1)), to: today })} className="rounded-full border border-line px-3.5 py-1.5 text-sm font-semibold aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-white">{t('reports.lastDays', { count: d })}</button>
           ))}
+          <FyChips today={today} range={range} onPick={(r) => { setRange(r); setBy('month'); }} />
           <input type="date" className="field-input !w-auto !py-1.5" aria-label={t('reports.from')} max={range.to} value={range.from} onChange={(e) => e.target.value && setRange({ ...range, from: e.target.value })} />
           <input type="date" className="field-input !w-auto !py-1.5" aria-label={t('reports.to')} min={range.from} max={today} value={range.to} onChange={(e) => e.target.value && setRange({ ...range, to: e.target.value })} />
         </div>

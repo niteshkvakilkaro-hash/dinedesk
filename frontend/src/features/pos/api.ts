@@ -13,10 +13,18 @@ export interface Bill {
   number: string;
   kind: 'tax_invoice' | 'bill';
   status: 'unpaid' | 'paid' | 'void';
-  seller: { name: string; address: string; gstin: string | null; fssai: string | null; phone: string | null };
+  seller: { name: string; address: string; gstin: string | null; fssai: string | null; phone: string | null; header_note?: string | null; footer_note?: string | null; terms?: string | null };
   buyer: { name: string | null; phone: string | null; gstin: string | null } | null;
   table: string | null;
   orders: { id: number; number: number; type: string }[];
+  /** Given back on credit notes, and what can still be refunded. */
+  credited: string;
+  refundable: string;
+  credit_notes: { id: number; number: string; total: string; mode: string; reason: string; issued_at: string }[];
+  /** How many times it has been printed (the next print is a DUPLICATE). */
+  printed: number;
+  /** Its financial year is closed: no payment, cancelling or refunds. */
+  locked: boolean;
   lines: { description: string; sac: string; quantity: number; unit_price: string; discount: string; taxable_value: string; tax_rate: string; cgst: string; sgst: string; total: string }[];
   items_total: string;
   discount: string;

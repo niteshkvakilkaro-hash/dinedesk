@@ -2,6 +2,7 @@
 
 namespace App\Modules\Finance\Services;
 
+use App\Modules\Billing\Models\CreditNote;
 use App\Modules\Finance\Models\Expense;
 use App\Modules\Hotel\Models\RoomBooking;
 use App\Modules\Inventory\Models\InventoryItem;
@@ -54,6 +55,14 @@ class ProfitAndLoss
                 $days[$day]['expenses'] += Money::toPaise($o->commission);
             }
         }
+        // Refunds on paid bills (credit notes): their value before GST comes off restaurant sales.
+        $refunds = 0;
+        foreach (CreditNote::whereBetween('business_date', [$from, $to])->get() as $n) {
+            $p = Money::toPaise($n->taxable_value);
+            $refunds += $p;
+            $food -= $p;
+            $days[$n->business_date->format('Y-m-d')]['revenue'] -= $p;
+        }
         // Rooms: each night sold in the period at its own price (before GST).
         $rooms = 0;
         foreach (RoomBooking::whereIn('status', ['confirmed', 'checked_in', 'checked_out'])->where('check_in', '<=', $to)->where('check_out', '>', $from)->get() as $bk) {
@@ -99,7 +108,7 @@ class ProfitAndLoss
         return [
             'from' => $from,
             'to' => $to,
-            'revenue' => ['total' => Money::toRupees($revenue), 'restaurant' => Money::toRupees($food), 'rooms' => Money::toRupees($rooms), 'tiffin' => Money::toRupees($tiffin)],
+            'revenue' => ['total' => Money::toRupees($revenue), 'restaurant' => Money::toRupees($food), 'rooms' => Money::toRupees($rooms), 'tiffin' => Money::toRupees($tiffin), 'refunds' => Money::toRupees($refunds)],
             'food_cost' => Money::toRupees($cogs),
             'food_cost_percent' => $food > 0 ? round($cogs / $food * 100, 1) : null,
             'gross_profit' => Money::toRupees($gross),
