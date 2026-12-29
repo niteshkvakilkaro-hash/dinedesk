@@ -21,7 +21,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** GST for the month (GSTR-1 sections as CSV for the CA) and Tally Prime sales vouchers (XML). */
 class GstController extends Controller
 {
-    public const SECTIONS = ['b2b', 'b2cs', 'hsn', 'docs', 'tally'];
+    public const SECTIONS = ['b2b', 'b2cs', 'hsn', 'docs', 'cdn', 'tally'];
 
     /** Ledger names the Tally file uses; create them once in Tally (see the dashboard note). */
     public const LEDGERS = [
@@ -39,7 +39,7 @@ class GstController extends Controller
     public function show(Request $request): JsonResponse
     {
         $report = $this->gst->month($this->context->require(), $this->month($request));
-        unset($report['invoices']);
+        unset($report['invoices'], $report['notes']);
 
         // The sales ledger is one per GST rate ("Sales @ 5%"); show that, not the raw template.
         $ledgers = self::LEDGERS;
@@ -70,7 +70,9 @@ class GstController extends Controller
             'hsn' => [['HSN/SAC', 'Description', 'UQC', 'Total quantity', 'Rate', 'Taxable value', 'CGST', 'SGST', 'Total value'],
                 collect($r['hsn'])->map(fn ($h) => [$h['sac'], $h['sac'] === '996311' ? 'Room accommodation' : 'Restaurant / food service', 'NA', $h['quantity'], $h['rate'], $h['taxable'], $h['cgst'], $h['sgst'], $h['total']])],
             'docs' => [['Nature of document', 'Series', 'From', 'To', 'Total issued', 'Cancelled'],
-                collect($r['docs'])->map(fn ($d) => ['Invoices for outward supply', $d['series'], $d['from'], $d['to'], $d['total'], $d['cancelled']])],
+                collect($r['docs'])->map(fn ($d) => [($d['nature'] ?? null) === 'Credit note' ? 'Credit note' : 'Invoices for outward supply', $d['series'], $d['from'], $d['to'], $d['total'], $d['cancelled']])],
+            'cdn' => [['GSTIN of recipient', 'Receiver name', 'Note number', 'Note date', 'Note type', 'Original invoice', 'Original invoice date', 'Place of supply', 'Reverse charge', 'Note supply type', 'Note value', 'Rate', 'Taxable value', 'CGST', 'SGST', 'Cess', 'Reason'],
+                collect($r['cdn'])->map(fn ($c) => [$c['gstin'], $c['name'], $c['number'], $c['date'], 'C', $c['bill'], $c['bill_date'], $c['place_of_supply'], 'N', $c['gstin'] ? 'Regular B2B' : 'B2CS', $c['value'], $c['rate'], $c['taxable'], $c['cgst'], $c['sgst'], '0.00', $c['reason']])],
         };
 
         return response()->streamDownload(function () use ($head, $rows) {
@@ -81,7 +83,7 @@ class GstController extends Controller
                 fputcsv($out, array_map(fn ($v) => is_string($v) && preg_match('/^[=+\-@]/', $v) ? "'".$v : $v, $row));
             }
             fclose($out);
-        }, "gstr1-{$section}-{$month}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, ($section === 'cdn' ? 'credit-notes' : "gstr1-{$section}")."-{$month}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     /** Sales vouchers for Tally Prime: one per bill, and one per day for orders paid without a bill. */
@@ -93,6 +95,13 @@ class GstController extends Controller
             $party = ! empty($i->buyer['gstin']) ? ($i->buyer['name'] ?: $i->buyer['gstin']) : self::LEDGERS['party'];
             $byRate = $i->lines->groupBy(fn ($l) => (string) (float) $l->tax_rate)->map(fn ($ls) => (int) $ls->sum(fn ($l) => Money::toPaise($l->taxable_value)));
             $vouchers[] = $this->voucher($i->business_date->format('Ymd'), $i->number, $party, Money::toPaise($i->total), $byRate->all(), Money::toPaise($i->cgst), Money::toPaise($i->sgst), Money::toPaise($i->charges), Money::toPaise($i->round_off), "Bill {$i->number}");
+        }
+        // Credit notes: the bill's party is credited, sales and GST are reduced.
+        foreach ($r['notes'] as $n) {
+            $i = $n->invoice;
+            $party = $i && ! empty($i->buyer['gstin']) ? ($i->buyer['name'] ?: $i->buyer['gstin']) : self::LEDGERS['party'];
+            $byRate = collect($n->rates)->mapWithKeys(fn ($x) => [(string) (float) $x['rate'] => -Money::toPaise($x['taxable'])])->all();
+            $vouchers[] = $this->voucher($n->business_date->format('Ymd'), $n->number, $party, -Money::toPaise($n->total), $byRate, -Money::toPaise($n->cgst), -Money::toPaise($n->sgst), -Money::toPaise($n->other), 0, "Refund on bill {$i?->number}: {$n->reason}", 'Credit Note');
         }
         // Orders that never got a bill (website / online), grouped by day.
         $from = CarbonImmutable::createFromFormat('Y-m-d', "{$r['month']}-01", $tenant->timezone)->startOfMonth();
@@ -123,7 +132,7 @@ class GstController extends Controller
     }
 
     /** One balanced sales voucher: the party is debited the total, sales / GST / charges credited. */
-    private function voucher(string $date, string $number, string $party, int $total, array $byRate, int $cgst, int $sgst, int $charges, int $roundOff, string $narration): string
+    private function voucher(string $date, string $number, string $party, int $total, array $byRate, int $cgst, int $sgst, int $charges, int $roundOff, string $narration, string $type = 'Sales'): string
     {
         $x = fn (string $s) => htmlspecialchars($s, ENT_XML1);
         $amt = fn (int $paise) => number_format($paise / 100, 2, '.', '');
@@ -140,8 +149,8 @@ class GstController extends Controller
             }
         }
 
-        return "    <TALLYMESSAGE xmlns:UDF=\"TallyUDF\">\n     <VOUCHER VCHTYPE=\"Sales\" ACTION=\"Create\">\n"
-            ."      <DATE>{$date}</DATE><VOUCHERTYPENAME>Sales</VOUCHERTYPENAME><VOUCHERNUMBER>".$x($number).'</VOUCHERNUMBER><PARTYLEDGERNAME>'.$x($party).'</PARTYLEDGERNAME><NARRATION>'.$x($narration)."</NARRATION>\n"
+        return "    <TALLYMESSAGE xmlns:UDF=\"TallyUDF\">\n     <VOUCHER VCHTYPE=\"{$type}\" ACTION=\"Create\">\n"
+            ."      <DATE>{$date}</DATE><VOUCHERTYPENAME>{$type}</VOUCHERTYPENAME><VOUCHERNUMBER>".$x($number).'</VOUCHERNUMBER><PARTYLEDGERNAME>'.$x($party).'</PARTYLEDGERNAME><NARRATION>'.$x($narration)."</NARRATION>\n"
             .$lines."     </VOUCHER>\n    </TALLYMESSAGE>\n";
     }
 

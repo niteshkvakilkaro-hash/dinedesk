@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ChevronRight, Settings } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Search, Settings } from 'lucide-react';
 import { useSession } from '@/hooks/useSession';
 import { EmptyState } from '@/components/ui';
 import { accessFrom, settingsSections } from './navigation';
@@ -14,7 +14,13 @@ import { accessFrom, settingsSections } from './navigation';
 export default function SettingsHub() {
   const { t } = useTranslation();
   const { data: session } = useSession();
-  const sections = useMemo(() => settingsSections(accessFrom(session)), [session]);
+  const all = useMemo(() => settingsSections(accessFrom(session)), [session]);
+  const [q, setQ] = useState('');
+  // Search the card titles, descriptions and keywords (the same words the dashboard search uses).
+  const words = q.trim().toLowerCase();
+  const sections = words
+    ? all.map((s) => ({ ...s, items: s.items.filter((d) => [t(d.title), t(`dashboard.find.items.${d.id}.desc`), t(`dashboard.find.items.${d.id}.keys`, { defaultValue: '' })].join(' ').toLowerCase().includes(words)) })).filter((s) => s.items.length)
+    : all;
 
   return (
     <div className="space-y-6">
@@ -24,13 +30,35 @@ export default function SettingsHub() {
         </h1>
         <p className="mt-1 text-muted">{t('dashboard.settingsHub.subtitle')}</p>
       </div>
-      {!sections.length && <EmptyState title={t('dashboard.settingsHub.empty')} />}
+      {!all.length && <EmptyState title={t('dashboard.settingsHub.empty')} />}
+      {!!all.length && (
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_1fr]">
+        <aside className="space-y-3 lg:sticky lg:top-24 lg:self-start">
+          <label className="relative block">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+            <input type="search" className="field-input !py-2 !pl-9" placeholder={t('dashboard.settingsHub.search')} aria-label={t('dashboard.settingsHub.search')} value={q} onChange={(e) => setQ(e.target.value)} />
+          </label>
+          <nav aria-label={t('dashboard.settingsHub.title')} className="hidden lg:block">
+            <ul className="space-y-0.5">
+              {all.map((s) => (
+                <li key={s.key}>
+                  <a href={`#settings-${s.key}`} onClick={(e) => { e.preventDefault(); setQ(''); document.getElementById(`settings-${s.key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-muted hover:bg-ink/5 hover:text-ink">
+                    {t(`dashboard.settingsHub.sections.${s.key}`)}
+                    <span className="text-xs font-normal">{s.items.length}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+        <div className="min-w-0 space-y-6">
+      {!sections.length && <EmptyState title={t('dashboard.settingsHub.noMatch', { q })} />}
       {sections.map((s) => (
-        <section key={s.key} aria-labelledby={`settings-${s.key}`}>
+        <section key={s.key} aria-labelledby={`settings-${s.key}`} className="scroll-mt-24">
           <h2 id={`settings-${s.key}`} className="mb-3 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
             {t(`dashboard.settingsHub.sections.${s.key}`)}
           </h2>
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
             {s.items.map(({ id, to, icon: Icon, title }) => (
               <li key={id}>
                 <Link to={to} className="group flex h-full min-h-20 items-start gap-3 rounded-card border border-line bg-surface p-4 transition-colors hover:border-ink/30">
@@ -49,6 +77,9 @@ export default function SettingsHub() {
         </section>
       ))}
       {!!sections.length && <p className="text-sm text-muted">{t('dashboard.settingsHub.searchTip')}</p>}
+        </div>
+      </div>
+      )}
     </div>
   );
 }

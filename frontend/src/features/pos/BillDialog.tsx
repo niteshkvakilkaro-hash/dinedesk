@@ -1,19 +1,110 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Download, Plus, Printer, QrCode, Trash2 } from 'lucide-react';
+import { CheckCircle2, Download, Lock, Plus, Printer, QrCode, Trash2, Undo2 } from 'lucide-react';
 import { printerPrefs, printSlip, receiptSlip, slipDocument } from '@/lib/print';
 import { upiLink, useQrCode } from '@/lib/upi';
 import { api, ApiError, downloadFile } from '@/lib/api';
 import { formatMoney as formatINR } from '@/lib/format';
 import { Alert, Badge, Dialog, Field, Spinner, toast } from '@/components/ui';
 import type { Bill, PayMode } from './api';
-import { useFeature } from '@/hooks/useSession';
+import { useCan, useFeature } from '@/hooks/useSession';
 
 export type BillTarget = { title: string; orderIds?: number[]; sessionId?: number; invoiceId?: number };
 
 const BASE_MODES: PayMode[] = ['cash', 'upi', 'card', 'other'];
+const REFUND_MODES = ['cash', 'upi', 'card', 'other'] as const;
 const r2 = (n: number) => Math.round(n * 100) / 100;
+
+/** Notes a guest is likely to hand over for this amount: exact, then the next ₹100 / ₹500 / ₹2000. */
+export function quickCash(due: number): number[] {
+  if (due <= 0) return [];
+  const up = (step: number) => Math.ceil(due / step) * step;
+  return [...new Set([r2(due), up(100), up(500), up(2000)])].filter((v) => v >= due).slice(0, 4);
+}
+
+/** Give money back on a paid bill: a credit note for all or part of it. */
+function RefundPanel({ bill, onDone }: { bill: Bill; onDone: () => void }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [full, setFull] = useState(true);
+  const [amount, setAmount] = useState('');
+  const [mode, setMode] = useState<(typeof REFUND_MODES)[number]>('cash');
+  const [reason, setReason] = useState('');
+  const [reference, setReference] = useState('');
+  const [error, setError] = useState('');
+  const refund = useMutation<{ data: { bill: Bill; credit_note: { number: string } }; message: string | null }, ApiError>({
+    mutationFn: () => api.post(`/tenant/bills/${bill.id}/refund`, { amount: full ? null : Number(amount), reason, mode, reference: reference || null }),
+    onSuccess: (res) => {
+      qc.setQueryData(['bill', bill.id], res.data.bill);
+      toast.success(t('pos.refund.done', { number: res.data.credit_note.number }));
+      setOpen(false);
+      setReason('');
+      setAmount('');
+      onDone();
+    },
+    onError: (e) => setError(e.errors ? Object.values(e.errors)[0][0] : e.message),
+  });
+  const left = Number(bill.refundable);
+  const download = (id: number, number: string) => void downloadFile(`/tenant/credit-notes/${id}/pdf`, `${number.replace(/\//g, '-')}.pdf`).catch((e: Error) => toast.error(e.message));
+  return (
+    <div className="space-y-3">
+      {bill.credit_notes.length > 0 && (
+        <ul className="divide-y divide-line rounded-xl border border-line text-sm">
+          {bill.credit_notes.map((n) => (
+            <li key={n.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
+              <Undo2 className="h-4 w-4 text-danger" aria-hidden="true" />
+              <span className="font-semibold">{n.number}</span>
+              <span className="min-w-0 flex-1 truncate text-muted">{t(`pos.mode.${n.mode}`)} · {n.reason}</span>
+              <span className="font-semibold tabular-nums text-danger">− {formatINR(n.total)}</span>
+              <button type="button" className="btn-ghost !min-h-8 !px-2 text-xs" onClick={() => download(n.id, n.number)} aria-label={t('pos.refund.pdf', { number: n.number })}>
+                <Download className="h-3.5 w-3.5" aria-hidden="true" /> PDF
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {left > 0 && !open && (
+        <button type="button" className="inline-flex items-center gap-1.5 text-sm font-semibold text-danger underline" onClick={() => { setOpen(true); setError(''); }}>
+          <Undo2 className="h-4 w-4" aria-hidden="true" /> {t('pos.refund.open')}
+        </button>
+      )}
+      {open && (
+        <form className="space-y-3 rounded-2xl border border-line p-4" onSubmit={(e) => { e.preventDefault(); refund.mutate(); }}>
+          <p className="font-bold">{t('pos.refund.title')}</p>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('pos.refund.howMuch')}>
+            {[true, false].map((f) => (
+              <button key={String(f)} type="button" role="radio" aria-checked={full === f} onClick={() => setFull(f)} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${full === f ? 'border-brand bg-brand text-white' : 'border-line'}`}>
+                {f ? t('pos.refund.full', { amount: formatINR(left) }) : t('pos.refund.part')}
+              </button>
+            ))}
+            {!full && <input className="field-input !w-32 !py-1.5 tabular-nums" type="number" min={1} max={left} step="0.01" inputMode="decimal" aria-label={t('pos.amount')} value={amount} onChange={(e) => setAmount(e.target.value)} />}
+          </div>
+          <div className="flex flex-wrap gap-1" role="radiogroup" aria-label={t('pos.refund.mode')}>
+            {REFUND_MODES.map((m) => (
+              <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${mode === m ? 'border-brand bg-brand text-white' : 'border-line'}`}>
+                {t(`pos.mode.${m}`)}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_180px]">
+            <input className="field-input !py-2" required minLength={3} maxLength={200} placeholder={t('pos.refund.reason')} aria-label={t('pos.refund.reason')} value={reason} onChange={(e) => setReason(e.target.value)} />
+            {mode !== 'cash' && <input className="field-input !py-2" maxLength={80} placeholder={t('pos.reference')} aria-label={t('pos.reference')} value={reference} onChange={(e) => setReference(e.target.value)} />}
+          </div>
+          <p className="text-xs text-muted">{t('pos.refund.note')}</p>
+          {error && <Alert>{error}</Alert>}
+          <div className="flex gap-2">
+            <button type="submit" className="btn-primary" disabled={refund.isPending || reason.trim().length < 3 || (!full && !(Number(amount) > 0 && Number(amount) <= left))}>
+              {refund.isPending ? <Spinner /> : t('pos.refund.issue')}
+            </button>
+            <button type="button" className="btn-ghost" onClick={() => setOpen(false)}>{t('common.cancel')}</button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}
 
 function Totals({ bill }: { bill: Bill }) {
   const { t } = useTranslation();
@@ -83,6 +174,7 @@ export function BillDialog({ target, onClose, onDone }: { target: BillTarget | n
   const [voiding, setVoiding] = useState(false);
   const [voidReason, setVoidReason] = useState('');
   const [error, setError] = useState('');
+  const canRefund = useCan('orders.manage');
   const hasCoupons = useFeature('coupons');
   const hasLoyalty = useFeature('loyalty');
   const MODES: PayMode[] = hasLoyalty ? ['cash', 'upi', 'card', 'gift_card', 'other'] : BASE_MODES;
@@ -153,6 +245,18 @@ export function BillDialog({ target, onClose, onDone }: { target: BillTarget | n
     onError: (e) => setError(e.message),
   });
 
+  // F9: take the payment (or make the bill first).
+  useEffect(() => {
+    if (!target) return;
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key !== 'F9') return;
+      ev.preventDefault();
+      document.querySelector<HTMLButtonElement>('[data-f9]:not(:disabled)')?.click();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [target]);
+
   if (!target) return null;
   const due = b ? Number(b.due) : 0;
   const entered = r2(rows.reduce((n, r) => n + (Number(r.amount) || 0), 0));
@@ -163,7 +267,14 @@ export function BillDialog({ target, onClose, onDone }: { target: BillTarget | n
     const share = Math.floor((due / n) * 100) / 100;
     setRows(Array.from({ length: n }, (_, i) => ({ mode: rows[i]?.mode ?? 'cash', amount: (i === n - 1 ? r2(due - share * (n - 1)) : share).toFixed(2), reference: '' })));
   };
-  const printReceipt = (bill: Bill) => printSlip(slipDocument(receiptSlip(bill, t, i18n.language ?? 'en'), printerPrefs().width, bill.number));
+  // Every print is counted: the second and later ones say DUPLICATE.
+  const printReceipt = (bill: Bill) => {
+    const go = (copy: number) => printSlip(slipDocument(receiptSlip(bill, t, i18n.language ?? 'en', copy), printerPrefs().width, bill.number));
+    api.post<{ copy: number }>(`/tenant/bills/${bill.id}/printed`).then((r) => {
+      go(r.data.copy);
+      qc.setQueryData<Bill>(['bill', bill.id], (old) => (old ? { ...old, printed: r.data.copy } : old));
+    }, () => go(bill.printed + 1));
+  };
   const download = () => b && void downloadFile(`/tenant/bills/${b.id}/pdf`, `${b.number.replace(/\//g, '-')}.pdf`).catch((e: Error) => toast.error(e.message));
 
   return (
@@ -224,7 +335,7 @@ export function BillDialog({ target, onClose, onDone }: { target: BillTarget | n
             )}
           </div>
           {error && <Alert>{error}</Alert>}
-          <button type="submit" className="btn-primary w-full" disabled={create.isPending} data-autofocus>
+          <button type="submit" className="btn-primary w-full" disabled={create.isPending} data-autofocus data-f9>
             {create.isPending ? <Spinner /> : t('pos.makeBill')}
           </button>
         </form>
@@ -285,14 +396,25 @@ export function BillDialog({ target, onClose, onDone }: { target: BillTarget | n
               <button type="button" className="inline-flex items-center gap-1 text-sm font-semibold underline" onClick={() => setRows([...rows, { mode: 'upi', amount: short ? short.toFixed(2) : '', reference: '' }])}>
                 <Plus className="h-4 w-4" aria-hidden="true" /> {t('pos.addPayment')}
               </button>
+              {rows.length === 1 && rows[0].mode === 'cash' && (
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('pos.quickCash')}>
+                  <span className="text-xs font-semibold text-muted">{t('pos.quickCash')}</span>
+                  {quickCash(due).map((v, i) => (
+                    <button key={v} type="button" aria-pressed={Number(rows[0].amount) === v} onClick={() => setRows([{ mode: 'cash', amount: v.toFixed(2), reference: '' }])} className="rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-bold tabular-nums aria-pressed:border-brand aria-pressed:bg-brand-soft aria-pressed:text-brand-strong">
+                      {i === 0 ? t('pos.exactCash') : formatINR(v)}
+                    </button>
+                  ))}
+                </div>
+              )}
               <p className="text-sm font-semibold" aria-live="polite">
                 {short > 0 ? t('pos.short', { amount: formatINR(short) }) : change > 0 ? t('pos.change', { amount: formatINR(change) }) : t('pos.exact')}
               </p>
               {error && <Alert>{error}</Alert>}
               {b.upi && <UpiQrPanel bill={b} onUse={() => setRows([{ mode: 'upi', amount: b.due, reference: '' }])} />}
               <div className="flex flex-wrap gap-2">
-                <button type="button" className="btn-primary flex-1" disabled={pay.isPending || short > 0} onClick={() => pay.mutate()}>
+                <button type="button" className="btn-primary flex-1" disabled={pay.isPending || short > 0 || b.locked} onClick={() => pay.mutate()} data-f9 aria-keyshortcuts="F9">
                   {pay.isPending ? <Spinner /> : t('pos.confirmPayment')}
+                  <kbd className="ml-1 hidden rounded bg-white/20 px-1.5 text-[11px] font-semibold sm:inline">F9</kbd>
                 </button>
                 <button type="button" className="btn-outline" onClick={() => printReceipt(b)}>
                   <Printer className="h-4 w-4" aria-hidden="true" /> {t('print.print')}
@@ -326,6 +448,15 @@ export function BillDialog({ target, onClose, onDone }: { target: BillTarget | n
                 <Download className="h-4 w-4" aria-hidden="true" /> {t('pos.downloadInvoice')}
               </button>
             </div>
+          )}
+          {b.status === 'paid' && Number(b.credited) > 0 && (
+            <p className="text-sm font-semibold text-danger">{t('pos.refund.refunded', { amount: formatINR(b.credited) })}</p>
+          )}
+          {b.status === 'paid' && canRefund && !b.locked && <RefundPanel bill={b} onDone={refresh} />}
+          {b.locked && (
+            <p className="flex items-center gap-2 text-sm text-muted">
+              <Lock className="h-4 w-4" aria-hidden="true" /> {t('pos.yearLocked')}
+            </p>
           )}
           {b.status === 'void' && <Alert tone="warn">{t('pos.voidedNote', { reason: b.void_reason })}</Alert>}
         </div>

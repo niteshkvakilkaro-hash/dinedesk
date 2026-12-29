@@ -3,6 +3,9 @@
 namespace App\Modules\Reports\Services;
 
 use App\Models\User;
+use App\Modules\Billing\Models\Invoice;
+use App\Modules\Billing\Services\BillExports;
+use App\Modules\Billing\Services\BillingSettings;
 use App\Modules\Hotel\Models\RoomBooking;
 use App\Modules\Identity\Support\Roles;
 use App\Modules\Inventory\Models\InventoryItem;
@@ -174,9 +177,29 @@ class DailySummary
         }
         $locale = Locale::guest($owner->locale);
         $facts = $this->facts($tenant, $date);
-        $route->notify(new DailySummaryMessage($this->text($tenant, $facts, $locale, $soFar), $this->subject($tenant, $facts, $locale, $soFar), $channels));
+        $route->notify(new DailySummaryMessage($this->text($tenant, $facts, $locale, $soFar), $this->subject($tenant, $facts, $locale, $soFar), $channels, in_array('mail', $channels, true) ? $this->excel($tenant, $date) : null));
 
         return $channels;
+    }
+
+    /**
+     * The day's bills as Excel for the e-mail (base64, so the queued message holds plain
+     * values), when the owner keeps it on and there were bills that day.
+     *
+     * @return array{name: string, data: string}|null
+     */
+    private function excel(Tenant $tenant, string $date): ?array
+    {
+        if (! app(BillingSettings::class)->get()['attach_excel'] || ! Invoice::whereDate('business_date', $date)->exists()) {
+            return null;
+        }
+        try {
+            return ['name' => "day-report-{$date}.xlsx", 'data' => base64_encode(app(BillExports::class)->day($tenant, $date)->build())];
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null;
+        }
     }
 
     /**

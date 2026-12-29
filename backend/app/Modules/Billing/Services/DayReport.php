@@ -3,6 +3,7 @@
 namespace App\Modules\Billing\Services;
 
 use App\Modules\Billing\Models\BillPayment;
+use App\Modules\Billing\Models\CreditNote;
 use App\Modules\Billing\Models\DayClosing;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Hotel\Models\FolioPayment;
@@ -65,7 +66,10 @@ class DayReport
         $signed = fn ($p) => ($p->kind === 'refund' ? -1 : 1) * Money::toPaise($p->amount);
         $hotelByMode = $folio->groupBy('mode')->map(fn ($rows, $mode) => ['mode' => $mode, 'count' => $rows->count(), 'amount' => Money::toRupees($rows->sum($signed))])->values();
         $cashHotel = (int) $folio->where('mode', 'cash')->sum($signed);
-        $expected = Money::toPaise($openingCash) + $cashBills + $cashOutside + $cashCards + $cashHotel;
+        // Refunds on paid bills (credit notes) issued today; cash refunds come out of the drawer.
+        $notes = CreditNote::whereDate('business_date', $date)->get();
+        $cashRefunds = (int) $notes->where('mode', 'cash')->sum(fn ($n) => Money::toPaise($n->total));
+        $expected = Money::toPaise($openingCash) + $cashBills + $cashOutside + $cashCards + $cashHotel - $cashRefunds;
 
         return [
             'date' => $date,
@@ -86,6 +90,12 @@ class DayReport
                 'unpaid' => $invoices->where('status', 'unpaid')->count(),
             ],
             'payments' => $payments,
+            'refunds' => [
+                'count' => $notes->count(),
+                'total' => $sum($notes, 'total'),
+                'tax' => Money::toRupees((int) $notes->sum(fn ($n) => Money::toPaise($n->cgst) + Money::toPaise($n->sgst))),
+                'by_mode' => $notes->groupBy('mode')->map(fn ($rows, $mode) => ['mode' => $mode, 'count' => $rows->count(), 'amount' => $sum($rows, 'total')])->values(),
+            ],
             'outside_bills' => $outside,
             'gift_cards_sold' => $cardsByMode,
             'hotel' => [
@@ -115,6 +125,7 @@ class DayReport
                 'outside_bills' => Money::toRupees($cashOutside),
                 'gift_cards' => Money::toRupees($cashCards),
                 'hotel' => Money::toRupees($cashHotel),
+                'refunds' => Money::toRupees($cashRefunds),
                 'expected' => Money::toRupees($expected),
             ],
             'closing' => ($c = DayClosing::whereDate('business_date', $date)->first()) ? [

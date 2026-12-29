@@ -15,11 +15,15 @@ class DailySummaryMessage extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    /** @param  list<string>  $channels */
+    /**
+     * @param  list<string>  $channels
+     * @param  array{name: string, data: string}|null  $excel  the day's bills (base64), e-mail only
+     */
     public function __construct(
         public readonly string $text,
         public readonly string $subject,
         public readonly array $channels,
+        public readonly ?array $excel = null,
     ) {
         $this->afterCommit();
     }
@@ -40,6 +44,9 @@ class DailySummaryMessage extends Notification implements ShouldQueue
         $mail = (new MailMessage)->subject($this->subject);
         foreach (array_slice(explode("\n", $this->text), 1) as $line) {
             $mail->line($line);
+        }
+        if ($this->excel) {
+            $mail->attachData(base64_decode($this->excel['data']), $this->excel['name'], ['mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
         }
 
         return $mail;

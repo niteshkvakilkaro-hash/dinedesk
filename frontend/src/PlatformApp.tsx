@@ -39,6 +39,7 @@ const MarketingPage = lazy(() => import('@/features/marketing/MarketingPage'));
 const InventoryPage = lazy(() => import('@/features/inventory/InventoryPage'));
 const ReportsPage = lazy(() => import('@/features/reports/ReportsPage'));
 const FinancePage = lazy(() => import('@/features/finance/FinancePage'));
+const BillsPage = lazy(() => import('@/features/billing/BillsPage'));
 const RotaPage = lazy(() => import('@/features/staff/RotaPage'));
 const TiffinPage = lazy(() => import('@/features/tiffin/TiffinPage'));
 const HotelPage = lazy(() => import('@/features/hotel/HotelPage'));
@@ -170,6 +171,7 @@ export default function PlatformApp() {
         <Route path="inventory" element={<InventoryPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="finance" element={<FinancePage />} />
+        <Route path="bills" element={<BillsPage />} />
         <Route path="rota" element={<RotaPage />} />
         <Route path="tiffin" element={<TiffinPage />} />
         <Route path="hotel" element={<HotelPage />} />

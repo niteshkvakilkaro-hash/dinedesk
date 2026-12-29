@@ -4,6 +4,7 @@ namespace App\Modules\Finance\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Audit\Models\AuditLog;
+use App\Modules\Billing\Services\YearClose;
 use App\Modules\Finance\Models\Expense;
 use App\Modules\Finance\Services\ProfitAndLoss;
 use App\Modules\Tenancy\Support\TenantContext;
@@ -49,7 +50,9 @@ class FinanceController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $e = Expense::create($this->fields($request) + ['user_id' => $request->user()->id]);
+        $fields = $this->fields($request);
+        app(YearClose::class)->assertDateOpen($fields['date']);
+        $e = Expense::create($fields + ['user_id' => $request->user()->id]);
         AuditLog::record('expense.created', $e, ['amount' => $e->amount, 'category' => $e->category]);
 
         return $this->created(['id' => $e->id], 'Expense added.');
@@ -58,7 +61,10 @@ class FinanceController extends Controller
     public function update(Request $request, int $id): JsonResponse
     {
         $e = Expense::findOrFail($id);
-        $e->update($this->fields($request));
+        $fields = $this->fields($request);
+        app(YearClose::class)->assertDateOpen($e->date->format('Y-m-d'));
+        app(YearClose::class)->assertDateOpen($fields['date']);
+        $e->update($fields);
         AuditLog::record('expense.updated', $e, ['amount' => $e->amount, 'category' => $e->category]);
 
         return $this->ok(['id' => $e->id], 'Saved.');
@@ -67,6 +73,7 @@ class FinanceController extends Controller
     public function destroy(int $id): JsonResponse
     {
         $e = Expense::findOrFail($id);
+        app(YearClose::class)->assertDateOpen($e->date->format('Y-m-d'));
         AuditLog::record('expense.deleted', $e, ['amount' => $e->amount, 'category' => $e->category, 'date' => $e->date->format('Y-m-d')]);
         $e->delete();
 

@@ -26,7 +26,8 @@
     "edit": "Edit",
     "comingSoon": "Coming soon",
     "opensInNewTab": "opens in a new tab",
-    "delete": "Delete"
+    "delete": "Delete",
+    "unsaved": "You have unsaved changes"
   },
   "roles": {
     "owner": "Owner",
@@ -214,7 +215,8 @@
       "tiffin": "Tiffin",
       "settings": "Settings",
       "account": "My account",
-      "riders": "Riders"
+      "riders": "Riders",
+      "bills": "Bills"
     },
     "welcome": "Namaste, {{name}}",
     "demoBanner": "This is a demo business. Its data is sample content.",
@@ -687,6 +689,25 @@
         "riders": {
           "desc": "Where your delivery riders are, and who takes which order",
           "keys": "rider riders delivery boy location track tracking gps map route naqsha kahan hai"
+        },
+        "bills": {
+          "desc": "Every bill: search, filter, reprint, refund and export to Excel",
+          "keys": "bills register invoice bill book search reprint duplicate excel"
+        },
+        "creditNotes": {
+          "title": "Refunds (credit notes)",
+          "desc": "Money given back on paid bills, with GST adjusted",
+          "keys": "refund credit note return money back wapas"
+        },
+        "yearClose": {
+          "title": "Financial year close",
+          "desc": "Year summary PDF and closing the books after 31 March",
+          "keys": "financial year fy close lock year end march summary"
+        },
+        "billSettings": {
+          "title": "Invoice number and print",
+          "desc": "Bill number prefix, header and footer lines, terms and logo",
+          "keys": "bill prefix number series header footer terms logo fssai"
         }
       }
     },
@@ -701,7 +722,9 @@
         "tools": "Extras & tools"
       },
       "empty": "There's nothing to set up here for your role.",
-      "searchTip": "Can't find something? Use search at the top."
+      "searchTip": "Can't find something? Use search at the top.",
+      "search": "Search settings",
+      "noMatch": "Nothing matches “{{q}}”."
     },
     "getStarted": {
       "title": "Get started",
@@ -2958,7 +2981,32 @@
     },
     "viewLabel": "Menu view",
     "viewPhotos": "Photos",
-    "viewNames": "Names"
+    "viewNames": "Names",
+    "quickCash": "Cash received",
+    "exactCash": "Exact",
+    "cart": "Order ticket",
+    "viewCart": "View",
+    "yearLocked": "This bill's financial year is closed, so it can't be paid, cancelled or refunded.",
+    "keys": {
+      "title": "Keyboard shortcuts",
+      "new": "new bill",
+      "pay": "take payment",
+      "close": "close"
+    },
+    "refund": {
+      "open": "Refund (credit note)",
+      "title": "Refund on this bill",
+      "howMuch": "How much to refund",
+      "full": "All of it · {{amount}}",
+      "part": "Part of it",
+      "mode": "Paid back by",
+      "reason": "Reason (e.g. dish sent back)",
+      "note": "A credit note with its own number is issued. The bill stays as it is, and the GST is reduced in this month's GST report.",
+      "issue": "Issue credit note",
+      "done": "Credit note {{number}} issued.",
+      "refunded": "{{amount}} refunded on credit notes.",
+      "pdf": "Download credit note {{number}}"
+    }
   },
   "dayEnd": {
     "title": "Day-end",
@@ -3000,7 +3048,10 @@
     "cashHotel": "Hotel stays in cash",
     "hotel": "Hotel stays",
     "hotelHint": "Advances, payments at check-out and refunds, on the day the money changed hands.",
-    "hotelRefunds": "Refunded: {{amount}}"
+    "hotelRefunds": "Refunded: {{amount}}",
+    "refunds": "Refunds (credit notes)",
+    "refundsTax": "GST reduced by {{amount}}",
+    "cashRefunds": "Cash refunded"
   },
   "waiter": {
     "title": "Waiter",
@@ -4484,7 +4535,9 @@
     "total": "TOTAL",
     "due": "Due",
     "void": "VOID",
-    "thanks": "Thank you! Visit again."
+    "thanks": "Thank you! Visit again.",
+    "duplicate": "DUPLICATE",
+    "refunded": "Refunded"
   },
   "automations": {
     "intro": "Switch these on once. Every morning at 10 they go to customers who said yes to offers (and, for birthdays and anniversaries, shared their dates). Each message has an unsubscribe link and nobody gets the same one twice.",
@@ -4524,11 +4577,14 @@
       "b2b": "B2B (CSV)",
       "b2cs": "B2CS (CSV)",
       "hsn": "HSN/SAC summary (CSV)",
-      "docs": "Documents issued (CSV)"
+      "docs": "Documents issued (CSV)",
+      "cdn": "Credit notes (CSV)"
     },
     "tally": "Tally Prime vouchers (XML)",
     "tallyNote": "Before importing in Tally (Import → Vouchers), create these ledgers once: {{ledgers}}, plus a ledger for each B2B buyer.",
-    "caNote": "Please have your CA check the figures before filing. NikoBite prepares the data; it doesn't file returns."
+    "caNote": "Please have your CA check the figures before filing. NikoBite prepares the data; it doesn't file returns.",
+    "creditNotes_one": "{{count}} credit note this month: {{total}} refunded, GST reduced by {{tax}}.",
+    "creditNotes_other": "{{count}} credit notes this month: {{total}} refunded, GST reduced by {{tax}}."
   },
   "push": {
     "title": "Alerts on this device",
@@ -5037,5 +5093,141 @@
     "empty": "All caught up",
     "emptyHint": "New orders, table bookings and hotel requests show up here.",
     "new": "New"
+  },
+  "fy": {
+    "label": "Financial year",
+    "thisFy": "FY {{fy}} so far",
+    "lastFy": "FY {{fy}}",
+    "months": "Months of FY {{fy}}"
+  },
+  "bills": {
+    "title": "Bills",
+    "subtitle": "Every bill in one place: find, reprint, refund and export.",
+    "tab": {
+      "register": "Bills register",
+      "notes": "Refunds",
+      "years": "Financial year",
+      "settings": "Bill settings"
+    },
+    "period": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "week": "Last 7 days",
+      "month": "This month"
+    },
+    "search": "Bill no., name, phone, GSTIN or amount",
+    "status": "Status",
+    "anyStatus": "Any status",
+    "statusName": {
+      "paid": "Paid",
+      "unpaid": "Unpaid",
+      "void": "Cancelled",
+      "refunded": "Refunded"
+    },
+    "mode": "Payment mode",
+    "anyMode": "Any payment mode",
+    "columns": "Columns",
+    "col": {
+      "number": "Bill no.",
+      "date": "Date",
+      "customer": "Customer",
+      "table": "Table",
+      "modes": "Paid by",
+      "taxable": "Taxable",
+      "tax": "GST",
+      "total": "Total"
+    },
+    "views": {
+      "save": "Save filter",
+      "name": "Name this filter (e.g. \"UPI this month\")",
+      "title": "Saved:",
+      "remove": "Remove saved filter {{name}}"
+    },
+    "excel": "Excel",
+    "sum": {
+      "bills": "Bills",
+      "billsHint": "{{unpaid}} unpaid · {{void}} cancelled",
+      "total": "Billed",
+      "paid": "{{amount}} received",
+      "tax": "GST",
+      "refunds": "Refunded",
+      "net": "Net {{amount}}"
+    },
+    "byMode": "Received by payment mode",
+    "empty": "No bills in this period.",
+    "emptyFiltered": "No bills match these filters.",
+    "clearFilters": "Clear filters",
+    "pageOf": "Page {{page}} of {{pages}} · {{total}} bills",
+    "prev": "Previous page",
+    "next": "Next page",
+    "notes": {
+      "lead": "Credit notes are issued from a paid bill (open the bill and choose Refund). Each one reduces the GST for the month it is issued in.",
+      "number": "Credit note",
+      "bill": "Bill",
+      "reason": "Paid back · reason",
+      "empty": "No refunds in this period.",
+      "emptyHint": "Open a paid bill and choose Refund to give money back.",
+      "total_one": "{{count}} credit note · {{amount}}",
+      "total_other": "{{count}} credit notes · {{amount}}"
+    },
+    "years": {
+      "pdf": "Year summary PDF",
+      "isLocked": "FY {{fy}} is closed",
+      "canClose": "FY {{fy}} is over: you can close the books",
+      "running": "FY {{fy}} is running",
+      "lockedBy": "Closed on {{date}} by {{name}}. Its bills and expenses can no longer be changed.",
+      "unpaid_one": "{{count}} bill from this year is still unpaid. Take the payment or cancel it before closing.",
+      "unpaid_other": "{{count}} bills from this year are still unpaid. Take the payment or cancel them before closing.",
+      "lockHint": "After 31 March, close the year so nobody changes its bills or expenses once your CA has the numbers.",
+      "close": "Close the year",
+      "reopen": "Open it again",
+      "closeTitle": "Close FY {{fy}}?",
+      "closeBody": "Bills of FY {{fy}} can't be paid, cancelled or refunded after this, and its expenses can't be changed. Refunds for its bills go on a credit note in the new year.",
+      "reopenTitle": "Open FY {{fy}} again?",
+      "reopenBody": "Only do this if your CA asks for a correction. The reason is kept in the activity log.",
+      "reason": "Reason",
+      "locked": "FY {{fy}} closed.",
+      "unlocked": "FY {{fy}} opened again.",
+      "net": "Net sales",
+      "billsCount_one": "{{count}} bill",
+      "billsCount_other": "{{count}} bills",
+      "afterRefunds": "After refunds",
+      "notes_one": "{{count}} credit note",
+      "notes_other": "{{count}} credit notes",
+      "expenses": "Expenses",
+      "cancelled_one": "{{count}} bill cancelled",
+      "cancelled_other": "{{count}} bills cancelled",
+      "total": "Total",
+      "rate": "{{rate}}% GST: taxable {{taxable}}, GST {{tax}}",
+      "col": {
+        "month": "Month",
+        "bills": "Bills",
+        "taxable": "Taxable",
+        "cgst": "CGST",
+        "sgst": "SGST",
+        "billed": "Billed",
+        "refunds": "Refunds",
+        "net": "Net sales",
+        "expenses": "Expenses"
+      }
+    },
+    "settings": {
+      "numbering": "Bill numbers",
+      "prefix": "Number prefix",
+      "prefixHint": "Up to 8 letters or numbers, e.g. BLR for this outlet. Numbers still start again at 0001 every 1 April.",
+      "next": "Next bill:",
+      "looks": "What the bill shows",
+      "logo": "Print the logo",
+      "logoHint": "Your website logo, on the A4 / PDF bill.",
+      "header": "Line under the name",
+      "headerHint": "e.g. Pure veg · Since 1998",
+      "footer": "Thank-you line",
+      "footerHint": "e.g. Thank you, visit again!",
+      "terms": "Terms",
+      "fssai": "Address, phone and FSSAI number come from Business details. New settings apply to new bills; old bills keep what they printed.",
+      "email": "Daily summary e-mail",
+      "attach": "Attach the day's Excel",
+      "attachHint": "The morning summary e-mail carries yesterday's bills, payments, GST and refunds as an Excel file."
+    }
   }
 }

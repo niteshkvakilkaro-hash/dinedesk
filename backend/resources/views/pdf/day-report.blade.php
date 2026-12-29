@@ -44,6 +44,15 @@
     <tr><td class="muted" colspan="2">None</td></tr>
   @endforelse
 </table>
+@if (($r['refunds']['count'] ?? 0) > 0)
+<h2>Refunds (credit notes)</h2>
+<table>
+  @foreach ($r['refunds']['by_mode'] as $p)
+    <tr><td>{{ strtoupper($p['mode']) }} ({{ $p['count'] }})</td><td class="r">− ₹{{ $p['amount'] }}</td></tr>
+  @endforeach
+  <tr><td class="muted">GST reduced</td><td class="r muted">₹{{ $r['refunds']['tax'] }}</td></tr>
+</table>
+@endif
 @if (count($r['outside_bills']))
 <h2>Paid without a bill</h2>
 <table>
@@ -72,6 +81,9 @@
   @endif
   @if ((float) ($r['cash']['hotel'] ?? 0) != 0)
     <tr><td>Hotel stays (advances, payments, refunds) in cash</td><td class="r">₹{{ $r['cash']['hotel'] }}</td></tr>
+  @endif
+  @if ((float) ($r['cash']['refunds'] ?? 0) > 0)
+    <tr><td>Cash refunds</td><td class="r">− ₹{{ $r['cash']['refunds'] }}</td></tr>
   @endif
   <tr><td><strong>Expected in drawer</strong></td><td class="r"><strong>₹{{ $r['cash']['expected'] }}</strong></td></tr>
   @if ($r['closing'])

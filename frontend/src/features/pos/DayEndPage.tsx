@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { intlLocale } from '@/i18n/locale';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { BarChart3, ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { BarChart3, ChevronLeft, ChevronRight, Download, FileSpreadsheet } from 'lucide-react';
 import { api, ApiError, downloadFile } from '@/lib/api';
 import { formatMoney as formatINR } from '@/lib/format';
 import { Alert, Badge, ErrorState, Field, SkeletonRows, Spinner, toast } from '@/components/ui';
@@ -17,7 +17,8 @@ interface Report {
   orders: { count: number; value: string; average: string; by_type: { key: string; count: number; amount: string }[]; by_source: { key: string; count: number; amount: string }[]; cancelled: { count: number; amount: string } };
   top_items: { name: string; quantity: number; amount: string }[];
   open: { tables: number; unbilled_orders: number; unpaid_bills: number };
-  cash: { opening: string; from_bills: string; outside_bills: string; gift_cards?: string; hotel?: string; expected: string };
+  cash: { opening: string; from_bills: string; outside_bills: string; gift_cards?: string; hotel?: string; refunds?: string; expected: string };
+  refunds?: { count: number; total: string; tax: string; by_mode: { mode: string; count: number; amount: string }[] };
   gift_cards_sold?: { mode: string; count: number; amount: string }[];
   hotel?: { by_mode: { mode: string; count: number; amount: string }[]; advances: string; refunds: string; net: string };
   closing: { opening_cash: string; counted_cash: string; expected_cash: string; difference: string; notes: string | null; closed_at: string } | null;
@@ -93,6 +94,9 @@ export default function DayEndPage() {
           <button type="button" className="btn-outline !min-h-10 text-sm" onClick={() => void downloadFile('/tenant/reports/day/pdf', `day-end-${date}.pdf`, { date }).catch((e: Error) => toast.error(e.message))}>
             <Download className="h-4 w-4" aria-hidden="true" /> PDF
           </button>
+          <button type="button" className="btn-outline !min-h-10 text-sm" onClick={() => void downloadFile('/tenant/reports/day/xlsx', `day-report-${date}.xlsx`, { date }).catch((e: Error) => toast.error(e.message))}>
+            <FileSpreadsheet className="h-4 w-4" aria-hidden="true" /> Excel
+          </button>
         </div>
       </div>
 
@@ -132,6 +136,20 @@ export default function DayEndPage() {
                   </div>
                 ))}
               </dl>
+              {!!r.refunds?.count && (
+                <>
+                  <h3 className="mt-5 font-bold">{t('dayEnd.refunds')}</h3>
+                  <dl className="mt-2 space-y-1.5 text-sm">
+                    {r.refunds.by_mode.map((p) => (
+                      <div key={p.mode} className="flex justify-between">
+                        <dt>{t(`pos.mode.${p.mode}`)} <span className="text-muted">({p.count})</span></dt>
+                        <dd className="tabular-nums text-danger">− {formatINR(p.amount)}</dd>
+                      </div>
+                    ))}
+                    <p className="text-xs text-muted">{t('dayEnd.refundsTax', { amount: formatINR(r.refunds.tax) })}</p>
+                  </dl>
+                </>
+              )}
               {!!r.hotel?.by_mode.length && (
                 <>
                   <h3 className="mt-5 font-bold">{t('dayEnd.hotel')}</h3>
@@ -175,6 +193,7 @@ export default function DayEndPage() {
                 <div className="flex justify-between"><dt>{t('dayEnd.cashOutside')}</dt><dd className="tabular-nums">{formatINR(r.cash.outside_bills)}</dd></div>
                 {Number(r.cash.gift_cards ?? 0) > 0 && <div className="flex justify-between"><dt>{t('dayEnd.cashGiftCards')}</dt><dd className="tabular-nums">{formatINR(r.cash.gift_cards!)}</dd></div>}
                 {Number(r.cash.hotel ?? 0) !== 0 && <div className="flex justify-between"><dt>{t('dayEnd.cashHotel')}</dt><dd className="tabular-nums">{formatINR(r.cash.hotel!)}</dd></div>}
+                {Number(r.cash.refunds ?? 0) > 0 && <div className="flex justify-between"><dt>{t('dayEnd.cashRefunds')}</dt><dd className="tabular-nums">− {formatINR(r.cash.refunds!)}</dd></div>}
                 <div className="flex justify-between border-t border-line pt-2 text-base font-bold"><dt>{t('dayEnd.expected')}</dt><dd className="tabular-nums">{formatINR(r.cash.expected)}</dd></div>
                 {diff !== null && (
                   <div className={`flex justify-between font-bold ${Math.abs(diff) < 0.005 ? 'text-success' : 'text-danger'}`}>

@@ -133,7 +133,7 @@ export function MenuPicker({ menu, onAdd, compact = false }: { menu: MenuCategor
       <div className="flex items-center gap-2">
         <label className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-          <input type="search" className="field-input !pl-9" placeholder={t('pos.search')} aria-label={t('pos.search')} value={q} onChange={(e) => setQ(e.target.value)} />
+          <input type="search" data-pos-search aria-keyshortcuts="F2" className="field-input !pl-9" placeholder={t('pos.search')} aria-label={t('pos.search')} value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
         <div className="flex shrink-0 gap-1 rounded-full bg-ink/5 p-1" role="radiogroup" aria-label={t('pos.viewLabel')}>
           {([['photos', LayoutGrid, t('pos.viewPhotos')], ['names', List, t('pos.viewNames')]] as const).map(([v, Icon, label]) => (

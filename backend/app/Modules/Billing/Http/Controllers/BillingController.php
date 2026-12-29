@@ -20,7 +20,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Symfony\Component\HttpFoundation\Response;
 
 /** POS: menu, staff orders (send KOT), open bills, billing with GST invoices and payments. */
 class BillingController extends Controller
@@ -158,14 +157,5 @@ class BillingController extends Controller
         $data = $request->validate(['reason' => ['required', 'string', 'min:3', 'max:200']]);
 
         return $this->ok($this->presenter->present($this->billing->void(Invoice::findOrFail($id), $data['reason'], $request->user())), 'Bill cancelled.');
-    }
-
-    public function pdf(int $id): Response
-    {
-        $invoice = Invoice::findOrFail($id);
-        $tenant = $this->context->require();
-
-        return $this->presenter->pdf($invoice, $tenant->timezone, (bool) $tenant->is_demo)
-            ->download(str_replace('/', '-', $invoice->number).'.pdf');
     }
 }

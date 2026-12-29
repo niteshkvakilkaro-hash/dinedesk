@@ -7,6 +7,7 @@ use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Billing\Models\BillPayment;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Billing\Models\InvoiceLine;
+use App\Modules\Billing\Models\YearLock;
 use App\Modules\Crm\Services\CustomerActivity;
 use App\Modules\Kitchen\Services\Kitchen;
 use App\Modules\Loyalty\Services\GiftCards;
@@ -164,24 +165,17 @@ class Billing
             }
 
             [$fy, $now, $date] = $this->periods($tenant);
-            $seq = (int) Invoice::where('financial_year', $fy)->lockForUpdate()->max('sequence') + 1;
+            [$seq, $number] = $this->nextNumber($fy);
             $gstin = $tenant->gstin;
-            $c = $this->content->get();
 
             $invoice = Invoice::create([
-                'number' => sprintf('INV/%s/%04d', $fy, $seq),
+                'number' => $number,
                 'financial_year' => $fy,
                 'sequence' => $seq,
                 'table_session_id' => $session?->id,
                 'kind' => $gstin ? 'tax_invoice' : 'bill',
                 'status' => 'unpaid',
-                'seller' => [
-                    'name' => $tenant->name,
-                    'address' => implode(', ', array_filter([$c['contact']['address'] ?? null, $tenant->city])),
-                    'gstin' => $gstin,
-                    'fssai' => $c['legal']['fssai'] ?? null,
-                    'phone' => $c['contact']['phone'] ?? null,
-                ],
+                'seller' => $this->seller($tenant),
                 'buyer' => $this->buyer($buyer, $orders),
                 'items_total' => Money::toRupees($itemsTotal),
                 'discount' => Money::toRupees($off),
@@ -234,6 +228,7 @@ class Billing
     {
         return DB::transaction(function () use ($invoice, $payments, $by, $handedOver) {
             $invoice = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
+            $this->assertOpen($invoice);
             if ($invoice->status !== 'unpaid') {
                 throw new ApiException($invoice->status === 'paid' ? 'This bill is already paid.' : 'This bill was cancelled.', 422, 'not_payable');
             }
@@ -279,6 +274,7 @@ class Billing
         if ($invoice->status !== 'unpaid' || $invoice->payments()->where('mode', '!=', 'online')->exists()) {
             throw new ApiException('Only an unpaid bill can be cancelled.', 422, 'not_voidable');
         }
+        $this->assertOpen($invoice);
         $invoice->update(['status' => 'void', 'void_reason' => strip_tags($reason)]);
         app(Coupons::class)->reverse(null, $invoice->id);
         app(Loyalty::class)->reverseInvoice($invoice->id);
@@ -408,6 +404,50 @@ class Billing
         ksort($out);
 
         return array_values($out);
+    }
+
+    /**
+     * The next number in this year's bill series: [sequence, "BLR/2026-27/0001"]. The prefix is
+     * the outlet's (Billing settings); the sequence runs per business per year whatever the prefix.
+     * Call inside a transaction (the row lock keeps two tills from taking the same number).
+     */
+    public function nextNumber(string $fy): array
+    {
+        $seq = (int) Invoice::where('financial_year', $fy)->lockForUpdate()->max('sequence') + 1;
+
+        return [$seq, sprintf('%s/%s/%04d', app(BillingSettings::class)->prefix(), $fy, $seq)];
+    }
+
+    /** The seller block printed on a bill (kept on the bill as it was when issued). */
+    public function seller(Tenant $tenant): array
+    {
+        $c = $this->content->get();
+        $b = app(BillingSettings::class)->get();
+
+        return [
+            'name' => $tenant->name,
+            'address' => implode(', ', array_filter([$c['contact']['address'] ?? null, $tenant->city])),
+            'gstin' => $tenant->gstin,
+            'fssai' => $c['legal']['fssai'] ?? null,
+            'phone' => $c['contact']['phone'] ?? null,
+            'header_note' => $b['header_note'],
+            'footer_note' => $b['footer_note'],
+            'terms' => $b['terms'],
+        ];
+    }
+
+    /** Whether the books for a financial year ("2025-26") have been closed. */
+    public function isLocked(string $fy): bool
+    {
+        return YearLock::where('financial_year', $fy)->exists();
+    }
+
+    /** Bills of a closed year can't be paid, cancelled or credited. */
+    public function assertOpen(Invoice $invoice): void
+    {
+        if ($this->isLocked($invoice->financial_year)) {
+            throw new ApiException("The books for FY {$invoice->financial_year} are closed. This bill can't be changed.", 422, 'year_locked');
+        }
     }
 
     /** [financial year "2026-27", now (UTC), business-local date]. Indian FY runs April–March. */
